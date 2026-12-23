@@ -1143,6 +1143,16 @@
 
   /* ---------------- State ---------------- */
   let prefs = normalizePrefs(Store.get(KEYS.prefs, null));
+  // Language handed over by gamestheory.org (?lang=pl|en): use it, remember it, drop it from the address bar.
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has("lang")) {
+      const l = u.searchParams.get("lang");
+      u.searchParams.delete("lang");
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      if (l === "pl" || l === "en") { prefs.lang = l; Store.set(KEYS.prefs, prefs); }
+    }
+  } catch { /* ignore */ }
   let stats = {
     normal: normalizeStats(Store.get(KEYS.stats, null)),
     hard: normalizeStats(Store.get(KEYS.statsHard, null)),
@@ -3807,6 +3817,8 @@
   function applyLang() {
     document.documentElement.lang = prefs.lang;
     $("#btn-lang").textContent = prefs.lang.toUpperCase();
+    // Links back to the hub carry the language, so gamestheory.org opens in the same one.
+    document.querySelectorAll('a[href^="https://gamestheory.org/"]').forEach((a) => { a.href = "https://gamestheory.org/?lang=" + prefs.lang; });
     $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
     $$("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
     dom.helpBody.innerHTML = t("help_html");

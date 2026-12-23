@@ -1,6 +1,6 @@
 /* CANDLE service worker — offline app shell, stale-while-revalidate.
    Bump CACHE when you ship changes to force clients to update. */
-const CACHE = "candle-v15";
+const CACHE = "candle-v16";
 const ASSETS = [
   "./",
   "./index.html",
@@ -32,13 +32,16 @@ self.addEventListener("fetch", (event) => {
   // Only handle same-origin GETs; everything else goes to the network.
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
 
+  // Page loads may carry ?lang= from gamestheory.org: keep one cached copy of the page, without the query.
+  const u = new URL(req.url);
+  const key = req.mode === "navigate" ? u.origin + u.pathname : req;
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(key).then((cached) => {
       const network = fetch(req)
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
+            caches.open(CACHE).then((cache) => cache.put(key, copy));
           }
           return res;
         })
