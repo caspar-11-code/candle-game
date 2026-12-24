@@ -1,6 +1,6 @@
 /* CANDLE service worker — offline app shell, stale-while-revalidate.
    Bump CACHE when you ship changes to force clients to update. */
-const CACHE = "candle-v16";
+const CACHE = "candle-v17";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,12 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    // "reload": take the files from the server. The browser may keep an old copy for hours, and a new version
+    // installed with an old app.js would ignore newer features (this is how ?lang= got lost after an update).
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -37,7 +42,8 @@ self.addEventListener("fetch", (event) => {
   const key = req.mode === "navigate" ? u.origin + u.pathname : req;
   event.respondWith(
     caches.match(key).then((cached) => {
-      const network = fetch(req)
+      // "no-cache": always ask the server if the file has changed (a page load can only be passed on as it is).
+      const network = fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" }))
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();

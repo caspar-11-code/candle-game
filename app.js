@@ -10,7 +10,7 @@
 "use strict";
 
 (function () {
-  const APP_VERSION = "v10";
+  const APP_VERSION = "v11";
 
   /* ---------------- Config ---------------- */
   const CONFIG = {
@@ -291,10 +291,28 @@
       tt_sound: "Toggle sound",
       tt_theme: "Toggle theme",
       tt_lang: "Language",
+      doc_title: "CANDLE: the daily market-reading puzzle",
+      skip_link: "Skip to controls",
+      lb_options: "Game options",
+      lb_home: "All games",
+      lb_progress: "Round progress",
+      lb_mode: "Game mode",
+      lb_blitz: "Timed decisions",
+      lb_hard: "Tag every indicator before you call",
+      lb_inds: "Indicators",
+      lb_replay: "Replay position",
+      lb_code: "Source code on GitHub",
+      lb_close: "Close",
+      lb_stats_mode: "Stats mode",
+      lb_dist: "Score distribution",
+      lb_heat: "Calendar heatmap",
+      lb_chart_end: "Final chart. Score {s}.",
+      lb_chart_green: "Round {r}. Last candle closed green. Call the next candle.",
+      lb_chart_red: "Round {r}. Last candle closed red. Call the next candle.",
       tour_skip: "Skip",
       tour_next: "Next",
       tour_done: "Play!",
-      tour_1: "This is the price chart. Read the recent candles — trend, momentum, volatility.",
+      tour_1: "This is the price chart. Read the recent candles: trend, momentum, volatility.",
       tour_2: "The next candle prints right after the LIVE line. Will it close green (up) or red (down)?",
       tour_3: "Make your call: BULL for green, BEAR for red. After each round the game explains what the chart was saying.",
       tour_4: "Tabs switch modes (Daily, Practice, Survival, Academy). Everything is explained under ❓. Good luck!",
@@ -542,10 +560,28 @@
       tt_sound: "Dźwięk wł/wył",
       tt_theme: "Zmień motyw",
       tt_lang: "Język",
+      doc_title: "CANDLE: codzienna łamigłówka z czytania wykresu",
+      skip_link: "Przejdź do sterowania",
+      lb_options: "Opcje gry",
+      lb_home: "Wszystkie gry",
+      lb_progress: "Postęp rundy",
+      lb_mode: "Tryb gry",
+      lb_blitz: "Decyzje na czas",
+      lb_hard: "Oznacz każdy wskaźnik, zanim wytypujesz",
+      lb_inds: "Wskaźniki",
+      lb_replay: "Miejsce w powtórce",
+      lb_code: "Kod źródłowy na GitHubie",
+      lb_close: "Zamknij",
+      lb_stats_mode: "Tryb statystyk",
+      lb_dist: "Rozkład wyników",
+      lb_heat: "Kalendarz gry",
+      lb_chart_end: "Końcowy wykres. Wynik {s}.",
+      lb_chart_green: "Runda {r}. Ostatnia świeca zamknęła się na zielono. Wytypuj następną.",
+      lb_chart_red: "Runda {r}. Ostatnia świeca zamknęła się na czerwono. Wytypuj następną.",
       tour_skip: "Pomiń",
       tour_next: "Dalej",
       tour_done: "Gramy!",
-      tour_1: "To wykres ceny. Czytaj ostatnie świece — trend, momentum, zmienność.",
+      tour_1: "To wykres ceny. Czytaj ostatnie świece: trend, momentum, zmienność.",
       tour_2: "Następna świeca pojawi się tuż za linią LIVE. Zamknie się na zielono (wzrost) czy na czerwono (spadek)?",
       tour_3: "Typuj: BULL = zielona, BEAR = czerwona. Po każdej rundzie gra wyjaśnia, co mówił wykres.",
       tour_4: "Zakładki zmieniają tryby (Dzienna, Trening, Survival, Akademia). Wszystko opisane pod ❓. Powodzenia!",
@@ -1533,12 +1569,9 @@
 
     const last = visible[visible.length - 1];
     if (game.finished) {
-      c.setAttribute("aria-label", `Final chart. Score ${score()}.`);
+      c.setAttribute("aria-label", t("lb_chart_end", { s: score() }));
     } else {
-      c.setAttribute(
-        "aria-label",
-        `Round ${game.round + 1}. Last candle closed ${last.bull ? "green" : "red"}. Call the next candle.`
-      );
+      c.setAttribute("aria-label", t(last.bull ? "lb_chart_green" : "lb_chart_red", { r: game.round + 1 }));
     }
   }
 
@@ -3821,6 +3854,10 @@
     document.querySelectorAll('a[href^="https://gamestheory.org/"]').forEach((a) => { a.href = "https://gamestheory.org/?lang=" + prefs.lang; });
     $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
     $$("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
+    $$("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+    $$("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+    document.title = t("doc_title");
+    if (!dom.tour.hidden) showTourStep();
     dom.helpBody.innerHTML = t("help_html");
     // localized tooltips / aria-labels for the toolbar (icon buttons have no text)
     const tip = (id, key) => {
@@ -3837,6 +3874,7 @@
     tip("#btn-lang", "tt_lang");
     if (game) {
       updateMetaTitle();
+      renderMain(); // the chart label follows the language too
       renderScore();
       renderAnalysis();
       renderReads();
