@@ -9,6 +9,11 @@ volatility, then call whether the next candle closes **higher (BULL)** or
 **lower (BEAR)**. Six calls per day. Get at least four right to beat the market
 and keep your streak, then share your result.
 
+**Draw your call.** Take the next candle on the chart, drag it to where you think
+it will close and let go (or use the buttons, or the arrow keys). Then watch it
+trade until the close: only the last price counts. The direction decides about a
+hit. When the close lands right on your price, that is a **bull's-eye**.
+
 **The full toolkit**, computed in the browser with textbook formulas and no
 lookahead: EMA 9 and SMA 20, RSI 14, MACD 12, 26, 9, volume with its average,
 automatic support and resistance (swing pivots grouped by ATR), Bollinger Bands
@@ -22,8 +27,8 @@ automatic support and resistance (swing pivots grouped by ATR), Bollinger Bands
 - **Practice**: unlimited charts, six levels, and a **real market** option:
   anonymous fragments of real BTC, ETH, BNB, XRP, DOGE and SOL history, revealed
   with dates at the end.
-- **Survival**: rounds without end, three misses finish the run. Separate records
-  for each variant, also with **BLITZ** (a clock on every decision).
+- **Survival**: rounds without end, three misses finish the run and a bull's-eye
+  gives one life back. Separate records for each variant, also with **BLITZ** (a clock on every decision).
 - **Academy**: ten missions, from bare candles through every tool to a final exam
   with a certificate.
 
@@ -32,7 +37,7 @@ saying and gives an honest verdict, including "your call agreed with the
 indicators, the market just broke the pattern". You can point at any candle to
 see its numbers, highlight one indicator, and replay a finished game step by
 step. There is a lesson of the day, the accuracy of your readings per indicator,
-your result against buy and hold, a calendar, ten badges, and a streak shield
+your result against buy and hold, a calendar, twelve badges, and a streak shield
 (one missed day forgiven every 30 days).
 
 English and Polish, dark and light theme, colours for colour-blind players
@@ -70,6 +75,13 @@ option, from Binance's free public API; without it the game uses its simulator.
 - **The simulated market** has momentum, gentle drift and a pull back towards the
   starting level, so charts trend and turn like real ones and reading them beats a
   coin flip.
+- **The next candle** is fixed before your call: its open, high, low and close come
+  from the chart. Only the road between these four prices is drawn on the spot, and
+  chance decides which end of the wick comes first, so the first move tells you
+  nothing. A tap or a key closes the candle at once, and with reduced motion it
+  closes right away.
+- **A bull's-eye** is a hit whose close is within a tenth of a typical candle (ATR
+  14) from the price you drew.
 - **Saved data** is checked when it is read; anything damaged falls back to safe
   defaults. Progress can be exported to a file and imported on another device.
 
