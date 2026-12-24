@@ -10,12 +10,12 @@
         content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' https://data-api.binance.vision https://api.binance.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
   <meta name="referrer" content="no-referrer" />
 
-  <title>CANDLE — the daily market-reading puzzle</title>
+  <title>CANDLE: the daily market-reading puzzle</title>
   <link rel="canonical" href="https://candles.gamestheory.org/" />
   <meta name="description" content="One chart a day. Read trend, RSI, MACD, volume and support/resistance, then call the next candle. A skill-based daily puzzle that teaches real chart reading." />
 
   <!-- Open Graph / social sharing -->
-  <meta property="og:title" content="CANDLE — the daily market puzzle" />
+  <meta property="og:title" content="CANDLE: the daily market puzzle" />
   <meta property="og:description" content="One chart a day. Read the indicators, call the next candle, learn real technical analysis. Share your streak." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://candles.gamestheory.org/" />
@@ -34,7 +34,7 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#controls">Skip to controls</a>
+  <a class="skip-link" href="#controls" data-i18n="skip_link">Skip to controls</a>
 
   <header class="topbar">
     <div class="brand">
@@ -50,8 +50,8 @@
       </div>
     </div>
 
-    <nav class="toolbar" aria-label="Game options">
-      <a class="icon-btn icon-btn--home" href="https://gamestheory.org/" title="gamestheory.org" aria-label="All games">
+    <nav class="toolbar" aria-label="Game options" data-i18n-label="lb_options">
+      <a class="icon-btn icon-btn--home" href="https://gamestheory.org/" title="gamestheory.org" aria-label="All games" data-i18n-label="lb_home">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12 L12 4 L20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="12" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </a>
       <button id="btn-lang" class="icon-btn icon-btn--lang" type="button" aria-label="Language">EN</button>
@@ -78,11 +78,11 @@
           <h1 id="puzzle-title" class="meta__title"><span id="mode-word">Daily</span> <span id="puzzle-number">#—</span></h1>
           <p id="puzzle-date" class="meta__sub">—</p>
         </div>
-        <ol id="progress" class="progress" aria-label="Round progress"></ol>
+        <ol id="progress" class="progress" aria-label="Round progress" data-i18n-label="lb_progress"></ol>
       </div>
 
       <div class="modebar">
-        <div class="tabs" role="tablist" aria-label="Game mode">
+        <div class="tabs" role="tablist" aria-label="Game mode" data-i18n-label="lb_mode">
           <button id="tab-daily" role="tab" aria-selected="true" type="button" data-i18n="tab_daily">Daily</button>
           <button id="tab-practice" role="tab" aria-selected="false" type="button" data-i18n="tab_practice">Practice</button>
           <button id="tab-survival" role="tab" aria-selected="false" type="button" data-i18n="tab_survival">Survival</button>
@@ -91,8 +91,8 @@
         <div class="modebar__right">
           <button id="btn-real" class="chip-btn real-toggle" type="button" aria-pressed="false" hidden>🌍 <span data-i18n="real_btn">Real market</span></button>
           <button id="btn-newchart" class="chip-btn" type="button" hidden>🔄 <span data-i18n="new_chart">New chart</span></button>
-          <button id="btn-blitz" class="blitz-toggle" type="button" aria-pressed="false" hidden title="Timed decisions">⚡BLITZ</button>
-          <button id="btn-hard" class="hard-toggle" type="button" aria-pressed="false" title="Tag every indicator before you call">HARD</button>
+          <button id="btn-blitz" class="blitz-toggle" type="button" aria-pressed="false" hidden title="Timed decisions" data-i18n-title="lb_blitz">⚡BLITZ</button>
+          <button id="btn-hard" class="hard-toggle" type="button" aria-pressed="false" title="Tag every indicator before you call" data-i18n-title="lb_hard">HARD</button>
         </div>
       </div>
 
@@ -113,7 +113,7 @@
         <p id="mb-tip" class="mb-tip"></p>
       </section>
 
-      <div id="indbar" class="indbar" aria-label="Indicators">
+      <div id="indbar" class="indbar" aria-label="Indicators" data-i18n-label="lb_inds">
         <button type="button" class="ind-chip" data-ind="ma" aria-pressed="true">MA</button>
         <button type="button" class="ind-chip" data-ind="vol" aria-pressed="true">VOL</button>
         <button type="button" class="ind-chip" data-ind="rsi" aria-pressed="true">RSI</button>
@@ -175,7 +175,7 @@
 
       <section id="review" class="review" hidden>
         <p id="review-label" class="review-label"></p>
-        <input id="review-slider" class="review-slider" type="range" min="0" max="6" step="1" value="6" aria-label="Replay position" />
+        <input id="review-slider" class="review-slider" type="range" min="0" max="6" step="1" value="6" aria-label="Replay position" data-i18n-label="lb_replay" />
       </section>
 
       <section id="analysis" class="analysis" hidden aria-live="polite">
@@ -193,7 +193,7 @@
       <span id="app-version" class="mono"></span>
       <button id="btn-how-footer" class="link-btn" type="button" data-i18n="footer_how">How it works</button>
       <a class="link-btn link-btn--gh" href="https://github.com/caspar-11-code/candle-game"
-         target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub">
+         target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" data-i18n-label="lb_code">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         GitHub
       </a>
@@ -204,7 +204,7 @@
   <dialog id="modal-help" class="modal" aria-labelledby="help-title">
     <form method="dialog" class="modal__head">
       <h2 id="help-title" data-i18n="help_title">How to play</h2>
-      <button class="icon-btn" value="close" aria-label="Close">✕</button>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
     </form>
     <div class="modal__body" id="help-body"></div>
   </dialog>
@@ -213,10 +213,10 @@
   <dialog id="modal-stats" class="modal" aria-labelledby="stats-title">
     <form method="dialog" class="modal__head">
       <h2 id="stats-title" data-i18n="stats_title">Statistics</h2>
-      <button class="icon-btn" value="close" aria-label="Close">✕</button>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
     </form>
     <div class="modal__body">
-      <div class="tabs tabs--mini" role="tablist" aria-label="Stats mode">
+      <div class="tabs tabs--mini" role="tablist" aria-label="Stats mode" data-i18n-label="lb_stats_mode">
         <button id="st-tab-normal" role="tab" aria-selected="true" type="button" data-i18n="st_normal">Normal</button>
         <button id="st-tab-hard" role="tab" aria-selected="false" type="button">HARD</button>
       </div>
@@ -239,10 +239,10 @@
       </div>
 
       <h3 class="dist-title" data-i18n="dist_title">Score distribution</h3>
-      <div id="dist" class="dist" aria-label="Score distribution"></div>
+      <div id="dist" class="dist" aria-label="Score distribution" data-i18n-label="lb_dist"></div>
 
       <h3 class="dist-title" data-i18n="heat_title">Last 12 weeks</h3>
-      <div id="heatmap" class="heatmap" aria-label="Calendar heatmap"></div>
+      <div id="heatmap" class="heatmap" aria-label="Calendar heatmap" data-i18n-label="lb_heat"></div>
       <div id="heat-legend" class="heat-legend"></div>
 
       <h3 class="dist-title" data-i18n="badges_title">Badges</h3>
@@ -262,7 +262,7 @@
   <dialog id="modal-result" class="modal modal--result" aria-labelledby="result-title">
     <form method="dialog" class="modal__head">
       <h2 id="result-title" data-i18n="res_title">Round complete</h2>
-      <button class="icon-btn" value="close" aria-label="Close">✕</button>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
     </form>
     <div class="modal__body">
       <p id="result-headline" class="result-headline">—</p>
