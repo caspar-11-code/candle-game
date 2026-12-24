@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,7 +7,7 @@
 
   <!-- Security: strict CSP. No inline scripts/styles, no external origins. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' https://data-api.binance.vision https://api.binance.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' https://data-api.binance.vision https://api.binance.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
 
   <title>CANDLE: the daily market-reading puzzle</title>
@@ -19,184 +19,262 @@
   <meta property="og:description" content="One chart a day. Read the indicators, call the next candle, learn real technical analysis. Share your streak." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://candles.gamestheory.org/" />
-  <meta property="og:image" content="https://candles.gamestheory.org/og-image.jpg" />
+  <meta property="og:image" content="https://candles.gamestheory.org/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://candles.gamestheory.org/og-image.jpg" />
+  <meta name="twitter:image" content="https://candles.gamestheory.org/og-image.jpg?v=2" />
 
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" href="icon.svg?v=2" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png?v=2" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#0a0e16" />
 
-  <link rel="stylesheet" href="styles.css" />
-  <script src="app.js" defer></script>
+  <!-- The ?v= numbers must match ASSETS in sw.js -->
+  <script src="theme.js?v=18"></script>
+  <link rel="stylesheet" href="styles.css?v=18" />
+  <script src="app.js?v=18" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#controls" data-i18n="skip_link">Skip to controls</a>
+  <!-- One icon set for the whole page: 24 px grid, 1.75 px round strokes (see .ic in styles.css) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.8 11.4 12 4.5l8.2 6.9"/><path d="M6.2 9.6V19h11.6V9.6"/><path d="M10 19v-5.2h4V19"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.9"/><path d="M12 3v1.9M12 19.1V21M3 12h1.9M19.1 12H21M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.8 14.4A8.1 8.1 0 0 1 9.6 4.2a8.1 8.1 0 1 0 10.2 10.2Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.5 9.7a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7"/><path d="M12 16.6v.01"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-5M12 16.5V5M17 16.5V8.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.2L12 18.6V5.4L7.2 9.6H4Z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.7a7.5 7.5 0 0 1 0 10.6"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.2L12 18.6V5.4L7.2 9.6H4Z"/><path d="m16 9.7 4.6 4.6M20.6 9.7 16 14.3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4.4" y="5.8" width="15.2" height="13.8" rx="2.4"/><path d="M4.4 10.2h15.2M8.6 3.9v3.4M15.4 3.9v3.4"/><path d="m9.5 14.7 1.8 1.8 3.4-3.5"/></symbol>
+    <symbol id="i-candles" viewBox="0 0 24 24"><path d="M7 3.8v3M7 15.2v3.6M17 5.2V9M17 17.2v3"/><rect x="4.6" y="6.8" width="4.8" height="8.4" rx="1.2"/><rect x="14.6" y="9" width="4.8" height="8.2" rx="1.2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6C6.9 16.1 4.1 13.1 4.1 9.6a4.1 4.1 0 0 1 4.1-4.2c1.6 0 3 .8 3.8 2.2.8-1.4 2.2-2.2 3.8-2.2a4.1 4.1 0 0 1 4.1 4.2c0 3.5-2.8 6.5-7.9 10Z"/></symbol>
+    <symbol id="i-academy" viewBox="0 0 24 24"><path d="M12 5.2 2.8 9.6l9.2 4.3 9.2-4.3L12 5.2Z"/><path d="M6.6 11.6v4.2c0 1.4 2.4 2.7 5.4 2.7s5.4-1.3 5.4-2.7v-4.2"/><path d="M21.2 9.6v5"/></symbol>
+    <symbol id="i-hard" viewBox="0 0 24 24"><path d="M8.4 12h7.2"/><rect x="5.5" y="7.2" width="2.9" height="9.6" rx="1.2"/><rect x="15.6" y="7.2" width="2.9" height="9.6" rx="1.2"/><path d="M3 9.8v4.4M21 9.8v4.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10.5 21l8-10.5h-6L13 3Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.3 2.4 3.4 5.2 3.4 8.4s-1.1 6-3.4 8.4c-2.3-2.4-3.4-5.2-3.4-8.4s1.1-6 3.4-8.4Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3.2 12c2-3.9 5-5.9 8.8-5.9s6.8 2 8.8 5.9c-2 3.9-5 5.9-8.8 5.9S5.2 15.9 3.2 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4L4.5 8.8"/><path d="M4.5 4.3v4.5H9"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><path d="M12 12v.01"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4.5-3.5-6-4.5-11.5-3 1.5-4.5 4.5-4.2 7.2C8.3 9.8 7.6 8.8 7.5 7.5 6 9.5 5.5 12 5.5 14.5A6.5 6.5 0 0 0 12 21Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.6 4.6h8.8v4.9a4.4 4.4 0 0 1-8.8 0V4.6Z"/><path d="M7.6 6.3H4.5c0 2.7 1.2 4.2 3.4 4.5M16.4 6.3h3.1c0 2.7-1.2 4.2-3.4 4.5"/><path d="M12 13.9v3.2M8.6 19.7h6.8M9.9 19.7c0-1.7.7-2.6 2.1-2.6s2.1.9 2.1 2.6"/></symbol>
+    <symbol id="i-levels" viewBox="0 0 24 24"><path d="M4.6 19.4v-4.4M9.5 19.4v-7.4M14.5 19.4V8.8M19.4 19.4V4.8"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9.2" r="5.2"/><path d="m8.8 13.6-1.3 6.6 4.5-2.4 4.5 2.4-1.3-6.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.8c2.2 1.6 4.5 2.3 7 2.4v5.2c0 4.3-2.7 7.3-7 8.9-4.3-1.6-7-4.6-7-8.9V6.2c2.5-.1 4.8-.8 7-2.4Z"/><path d="m9.2 12.1 2 2 3.7-3.9"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.6" width="14" height="9.4" rx="2.2"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/><path d="M12 14.4v1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.7 4.5 4.5L19 7.7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13.6"/><path d="m13 6.4 5.6 5.6-5.6 5.6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5.4"/><path d="M11 6.4 5.4 12l5.6 5.6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.6v12.8l10-6.4-10-6.4Z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4.4"/><path d="M8.2 8 12 4.2 15.8 8"/><path d="M6 12.4v5.8c0 .9.7 1.6 1.6 1.6h8.8c.9 0 1.6-.7 1.6-1.6v-5.8"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4.2" y="5" width="15.6" height="14" rx="2.4"/><circle cx="9" cy="9.7" r="1.5"/><path d="m4.8 16.9 4.3-4 3.1 2.7 3.2-3.3 3.9 3.9"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.3"/><path d="M3.3 19c.5-3.2 2.6-4.8 5.7-4.8s5.2 1.6 5.7 4.8"/><path d="M15.3 5.7a3.2 3.2 0 0 1 0 5.9M17.2 14.6c2 .6 3.2 2 3.6 4.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.2 15.2 4.6 4.6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4.2v10.6"/><path d="m8.2 11.2 3.8 3.8 3.8-3.8"/><path d="M5 15.8v2.4c0 .9.7 1.6 1.6 1.6h10.8c.9 0 1.6-.7 1.6-1.6v-2.4"/></symbol>
+    <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 15V4.4"/><path d="M8.2 8 12 4.2 15.8 8"/><path d="M5 15.8v2.4c0 .9.7 1.6 1.6 1.6h10.8c.9 0 1.6-.7 1.6-1.6v-2.4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10.2 5.3 7.7 4.7 4.2 4.9v12.6c3.5-.2 6 .4 7.8 1.7 1.8-1.3 4.3-1.9 7.8-1.7V4.9c-3.5-.2-6 .4-7.8 1.7Z"/><path d="M12 6.6v12.6"/></symbol>
+    <!-- directions: filled, 12 px grid -->
+    <symbol id="d-up" viewBox="0 0 12 12"><path d="M6 2.1c.3 0 .5.1.7.4l4 6.3c.3.5 0 1.1-.7 1.1H2c-.7 0-1-.6-.7-1.1l4-6.3c.2-.3.4-.4.7-.4Z"/></symbol>
+    <symbol id="d-down" viewBox="0 0 12 12"><path d="M6 9.9c-.3 0-.5-.1-.7-.4l-4-6.3c-.3-.5 0-1.1.7-1.1h8c.7 0 1 .6.7 1.1l-4 6.3c-.2.3-.4.4-.7.4Z"/></symbol>
+    <symbol id="d-flat" viewBox="0 0 12 12"><rect x="2" y="4.9" width="8" height="2.2" rx="1.1"/></symbol>
+    <!-- one small chart per tool: 64 x 40 grid, colours in styles.css (.thumb) -->
+    <symbol id="t-candles" viewBox="0 0 64 40"><path class="t-wu" d="M9 20v16M20.5 13v17M43.5 9v18M55 3v15"/><path class="t-wd" d="M32 12v20"/><rect class="t-up" x="6" y="24" width="6" height="9" rx="1"/><rect class="t-up" x="17.5" y="16" width="6" height="11" rx="1"/><rect class="t-dn" x="29" y="16" width="6" height="12" rx="1"/><rect class="t-up" x="40.5" y="12" width="6" height="12" rx="1"/><rect class="t-up" x="52" y="5.5" width="6" height="9.5" rx="1"/></symbol>
+    <symbol id="t-ma" viewBox="0 0 64 40"><g class="t-dim"><path class="t-wu" d="M9 23v12M20.5 19v12M43.5 10v14M55 5v12"/><path class="t-wd" d="M32 17v12"/><rect class="t-up" x="6" y="26" width="6" height="7" rx="1"/><rect class="t-up" x="17.5" y="21" width="6" height="8" rx="1"/><rect class="t-dn" x="29" y="19" width="6" height="7" rx="1"/><rect class="t-up" x="40.5" y="13" width="6" height="8" rx="1"/><rect class="t-up" x="52" y="7" width="6" height="7" rx="1"/></g><path class="t-ln t-orange" d="M3 34c12 .3 20-2 30-7s18-9 28-11.5"/><path class="t-ln t-blue" d="M3 33c9 .5 14-5 21-7.5S38 22 44 15.5 54 9.5 61 8"/></symbol>
+    <symbol id="t-vol" viewBox="0 0 64 40"><rect class="t-up" x="5" y="26" width="5.5" height="10" rx="1"/><rect class="t-up" x="13" y="21" width="5.5" height="15" rx="1"/><rect class="t-dn" x="21" y="27" width="5.5" height="9" rx="1"/><rect class="t-up" x="29" y="15" width="5.5" height="21" rx="1"/><rect class="t-up" x="37" y="7" width="5.5" height="29" rx="1"/><rect class="t-dn" x="45" y="22" width="5.5" height="14" rx="1"/><rect class="t-dn" x="53" y="29" width="5.5" height="7" rx="1"/><path class="t-dash" d="M4 23c10-1.5 18-2 28-4.5s18-1.5 28-.5"/></symbol>
+    <symbol id="t-rsi" viewBox="0 0 64 40"><rect class="t-band" x="3" y="12" width="58" height="16"/><path class="t-dash" d="M3 12h58M3 28h58"/><path class="t-ln t-blue" d="M3 24c6 3 9-3 14-5s6-12 13-12.5 8 9 13 13 6 10 10 10.5 5-4 8-6"/></symbol>
+    <symbol id="t-macd" viewBox="0 0 64 40"><path class="t-axis" d="M3 23h58"/><rect class="t-up" x="5" y="18" width="5" height="5" rx=".8"/><rect class="t-up" x="12.5" y="13" width="5" height="10" rx=".8"/><rect class="t-up" x="20" y="9.5" width="5" height="13.5" rx=".8"/><rect class="t-up t-dim" x="27.5" y="14" width="5" height="9" rx=".8"/><rect class="t-up t-dim" x="35" y="19.5" width="5" height="3.5" rx=".8"/><rect class="t-dn" x="42.5" y="23" width="5" height="5.5" rx=".8"/><rect class="t-dn" x="50" y="23" width="5" height="11" rx=".8"/><path class="t-ln t-blue" d="M3 19c9-3 13-14 21-14s16 13 22 20 9 8 15 9.5"/><path class="t-ln t-orange" d="M3 21c10-1 15-9 24-9.5s18 8 24 13 6 5 10 6"/></symbol>
+    <symbol id="t-sr" viewBox="0 0 64 40"><path class="t-lv t-res" d="M3 8h58"/><path class="t-lv t-sup" d="M3 32h58"/><path class="t-ln t-blue" d="m4 25 9 6L25 9.5l10 21L47 9.5l7 11 7-3"/></symbol>
+    <symbol id="t-bb" viewBox="0 0 64 40"><path class="t-bbf" d="M3 9c11-3 18 6 28 6S49 6 61 4v32c-12-2-20-11-30-11S14 33 3 30Z"/><path class="t-ln t-violet" d="M3 9c11-3 18 6 28 6S49 6 61 4M61 36c-12-2-20-11-30-11S14 33 3 30"/><path class="t-ln t-blue" d="M3 21c8-5 12 3 19 1s9-4 15-3 10-7 16-9 5-3 8-4"/></symbol>
+    <symbol id="t-stoch" viewBox="0 0 64 40"><rect class="t-band" x="3" y="10" width="58" height="20"/><path class="t-dash" d="M3 10h58M3 30h58"/><path class="t-ln t-orange" d="M3 24c8 8 15 10 22 3s11-19 19-19 11 8 17 13"/><path class="t-ln t-blue" d="M3 28c7 8 12 6 19-3S33 5.5 40 5.5 52 17 61 29"/></symbol>
+    <symbol id="t-fib" viewBox="0 0 64 40"><path class="t-lv t-cyan" d="M3 5.5h58M3 14h58M3 20h58M3 26h58M3 34.5h58"/><path class="t-ln t-blue" d="m4 34 24-28 13 14 5-4 6 4 9-12"/></symbol>
+    <symbol id="t-exam" viewBox="0 0 64 40"><path class="t-ln t-blue" d="M32 7 11 16.5 32 26l21-9.5L32 7Z"/><path class="t-ln t-blue" d="M20 21v8c0 2.8 5.4 5 12 5s12-2.2 12-5v-8M53 16.5V28"/></symbol>
+  </svg>
 
-  <header class="topbar">
-    <div class="brand">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <line x1="11" y1="4" x2="11" y2="28" />
-        <rect class="bull" x="7" y="9" width="8" height="13" rx="2" />
-        <line x1="22" y1="6" x2="22" y2="29" />
-        <rect class="bear" x="18" y="14" width="8" height="11" rx="2" />
-      </svg>
-      <div class="brand__text">
-        <span class="brand__name">CANDLE</span>
-        <span class="brand__tag">read the market</span>
+  <a class="skip-link" href="#btn-bull" data-i18n="skip_link">Skip to the buttons</a>
+
+  <header class="top">
+    <div class="top__in">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 36 28" aria-hidden="true" focusable="false">
+          <path class="bm-dn" d="M7 5.5v19"/><rect class="bm-dn" x="4" y="10" width="6" height="9.5" rx="1.3"/>
+          <path class="bm-up" d="M18 2.5v21"/><rect class="bm-up" x="15" y="6" width="6" height="13" rx="1.3"/>
+          <path class="bm-next" d="M29 1.8v2.7M29 16v2.7"/><rect class="bm-next" x="26" y="4.9" width="6" height="10.7" rx="1.3"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__name">CANDLE</span>
+          <span class="brand__tag" data-i18n="brand_tag">read the market</span>
+        </div>
       </div>
-    </div>
 
-    <nav class="toolbar" aria-label="Game options" data-i18n-label="lb_options">
-      <a class="icon-btn icon-btn--home" href="https://gamestheory.org/" title="gamestheory.org" aria-label="All games" data-i18n-label="lb_home">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12 L12 4 L20 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="12" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      </a>
-      <button id="btn-lang" class="icon-btn icon-btn--lang" type="button" aria-label="Language">EN</button>
-      <button id="btn-help" class="icon-btn" type="button" aria-label="How to play" title="How to play">?</button>
-      <button id="btn-stats" class="icon-btn" type="button" aria-label="Statistics" title="Statistics">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="8" width="4" height="12" rx="1"/></svg>
-      </button>
-      <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound" aria-pressed="true">
-        <span aria-hidden="true">♪</span>
-      </button>
-      <button id="btn-theme" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme">
-        <span aria-hidden="true">◑</span>
-      </button>
-      <button id="btn-cb" class="icon-btn" type="button" aria-pressed="false" aria-label="Colorblind-friendly mode" title="Colorblind-friendly mode">
-        <span aria-hidden="true">👓</span>
-      </button>
-    </nav>
+      <div class="tabs" id="tabs" role="group" aria-label="Game mode" data-i18n-label="lb_mode">
+        <button id="tab-daily" class="tab" type="button" aria-pressed="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-calendar"></use></svg><span data-i18n="tab_daily">Daily</span></button>
+        <button id="tab-practice" class="tab" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-candles"></use></svg><span data-i18n="tab_practice">Practice</span></button>
+        <button id="tab-survival" class="tab" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg><span data-i18n="tab_survival">Survival</span></button>
+        <button id="tab-academy" class="tab" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-academy"></use></svg><span data-i18n="tab_academy">Academy</span></button>
+      </div>
+
+      <nav class="acts" aria-label="Options" data-i18n-label="lb_options">
+        <a class="icon-btn" href="https://gamestheory.org/" data-i18n-tip="lb_home"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg></a>
+        <button id="btn-stats" class="icon-btn" type="button" data-i18n-tip="stats_title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-stats"></use></svg></button>
+        <button id="btn-sound" class="icon-btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use id="sound-use" href="#i-sound"></use></svg></button>
+        <button id="btn-theme" class="icon-btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use id="theme-use" href="#i-sun"></use></svg></button>
+        <button id="btn-lang" class="icon-btn icon-btn--lang" type="button" data-i18n-tip="tt_lang">EN</button>
+        <button id="btn-help" class="icon-btn" type="button" data-i18n-tip="help_title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-help"></use></svg></button>
+      </nav>
+    </div>
   </header>
 
-  <main class="stage">
-    <section class="panel" aria-labelledby="puzzle-title">
-      <div class="meta">
-        <div class="meta__left">
-          <h1 id="puzzle-title" class="meta__title"><span id="mode-word">Daily</span> <span id="puzzle-number">#—</span></h1>
-          <p id="puzzle-date" class="meta__sub">—</p>
+  <main class="stage" id="stage" data-view="game">
+    <!-- The chart -->
+    <section class="board card" id="board" aria-labelledby="puzzle-title">
+      <div class="bar">
+        <div class="bar__title">
+          <h1 id="puzzle-title"><span id="mode-word">Daily</span> <span id="puzzle-number"></span> <span id="mode-marks" class="marks"></span></h1>
+          <p id="puzzle-date" class="bar__sub"></p>
+        </div>
+        <div class="bar__right">
+          <span id="streak-chip" class="streak" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flame"></use></svg><span id="streak-txt"></span></span>
+          <button id="mb-back" class="tool-btn" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg><span data-i18n="mis_back">All missions</span></button>
+          <button id="btn-newchart" class="tool-btn" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg><span data-i18n="new_chart">New chart</span></button>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="chart-wrap">
+        <svg id="chart" class="chart" role="img" aria-label="Candlestick chart"></svg>
+        <div class="hud">
+          <p class="ohlc" id="ohlc" aria-hidden="true"></p>
+          <div class="ovl" id="ovl"></div>
+        </div>
+      </div>
+
+      <div id="review" class="review" hidden>
+        <button id="review-prev" class="icon-btn" type="button" aria-hidden="true" tabindex="-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
+        <div class="review__mid">
+          <p id="review-label" class="review__label"></p>
+          <input id="review-slider" type="range" min="0" max="6" step="1" value="6" aria-label="Position in the replay" data-i18n-label="lb_replay" />
+        </div>
+        <button id="review-next" class="icon-btn" type="button" aria-hidden="true" tabindex="-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-next"></use></svg></button>
+      </div>
+    </section>
+
+    <div class="side" id="side">
+      <!-- Academy: what this mission is about -->
+      <section id="mission-brief" class="panel card brief" hidden aria-labelledby="mb-title">
+        <div class="brief__top">
+          <svg class="thumb" aria-hidden="true" focusable="false"><use id="mb-thumb" href="#t-candles"></use></svg>
+          <div>
+            <p class="brief__n"><span id="mb-n"></span> · <span id="mb-goal"></span></p>
+            <h2 id="mb-title"></h2>
+          </div>
+        </div>
+        <p id="mb-tip" class="brief__tip"></p>
+      </section>
+
+      <!-- The decision -->
+      <section id="ask" class="ask card" aria-labelledby="question">
+        <div class="ask__top">
+          <span id="round-lbl"></span>
+          <span id="hits-lbl" class="ask__hits"></span>
         </div>
         <ol id="progress" class="progress" aria-label="Round progress" data-i18n-label="lb_progress"></ol>
-      </div>
-
-      <div class="modebar">
-        <div class="tabs" role="tablist" aria-label="Game mode" data-i18n-label="lb_mode">
-          <button id="tab-daily" role="tab" aria-selected="true" type="button" data-i18n="tab_daily">Daily</button>
-          <button id="tab-practice" role="tab" aria-selected="false" type="button" data-i18n="tab_practice">Practice</button>
-          <button id="tab-survival" role="tab" aria-selected="false" type="button" data-i18n="tab_survival">Survival</button>
-          <button id="tab-academy" role="tab" aria-selected="false" type="button" data-i18n="tab_academy">Academy</button>
+        <div class="ask__line">
+          <h2 id="question" class="question">Will the next candle close <b class="up">higher</b> or <b class="down">lower</b>?</h2>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
         </div>
-        <div class="modebar__right">
-          <button id="btn-real" class="chip-btn real-toggle" type="button" aria-pressed="false" hidden>🌍 <span data-i18n="real_btn">Real market</span></button>
-          <button id="btn-newchart" class="chip-btn" type="button" hidden>🔄 <span data-i18n="new_chart">New chart</span></button>
-          <button id="btn-blitz" class="blitz-toggle" type="button" aria-pressed="false" hidden title="Timed decisions" data-i18n-title="lb_blitz">⚡BLITZ</button>
-          <button id="btn-hard" class="hard-toggle" type="button" aria-pressed="false" title="Tag every indicator before you call" data-i18n-title="lb_hard">HARD</button>
+        <div id="blitz-timer" class="blitz" hidden>
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bolt"></use></svg>
+          <span class="blitz__track"><i id="bt-fill"></i></span>
+          <span id="bt-secs" class="blitz__s">10</span>
         </div>
-      </div>
-
-      <div id="levelbar" class="levelbar" hidden>
-        <button type="button" data-level="1" data-i18n="lv_1">Pure price</button>
-        <button type="button" data-level="2" data-i18n="lv_2">+ Averages</button>
-        <button type="button" data-level="3" data-i18n="lv_3">+ Momentum</button>
-        <button type="button" data-level="4" data-i18n="lv_4">Pro</button>
-        <button type="button" data-level="5" data-i18n="lv_5">Expert</button>
-        <button type="button" data-level="6" data-i18n="lv_6">Master</button>
-      </div>
-
-      <div id="academy-list" class="academy" hidden></div>
-
-      <section id="mission-brief" class="mission-brief" hidden>
-        <h3><span id="mb-title"></span><button id="mb-back" class="mb-back" type="button" data-i18n="mis_back">← missions</button></h3>
-        <p id="mb-goal" class="mb-goal"></p>
-        <p id="mb-tip" class="mb-tip"></p>
+        <div id="controls" class="controls">
+          <button id="btn-bull" class="call call--bull" type="button">
+            <svg class="call__ic" aria-hidden="true" focusable="false"><use href="#d-up"></use></svg>
+            <span class="call__txt"><span class="call__label">BULL</span> <span class="call__hint" data-i18n="bull_hint">closes higher</span></span>
+          </button>
+          <button id="btn-bear" class="call call--bear" type="button">
+            <svg class="call__ic" aria-hidden="true" focusable="false"><use href="#d-down"></use></svg>
+            <span class="call__txt"><span class="call__label">BEAR</span> <span class="call__hint" data-i18n="bear_hint">closes lower</span></span>
+          </button>
+        </div>
+        <div id="after" class="after" hidden>
+          <button id="btn-result" class="btn btn--primary" type="button" data-i18n="btn_result">See the result</button>
+          <button id="btn-after" class="btn" type="button"></button>
+        </div>
       </section>
 
-      <div id="indbar" class="indbar" aria-label="Indicators" data-i18n-label="lb_inds">
-        <button type="button" class="ind-chip" data-ind="ma" aria-pressed="true">MA</button>
-        <button type="button" class="ind-chip" data-ind="vol" aria-pressed="true">VOL</button>
-        <button type="button" class="ind-chip" data-ind="rsi" aria-pressed="true">RSI</button>
-        <button type="button" class="ind-chip" data-ind="macd" aria-pressed="true">MACD</button>
-        <button type="button" class="ind-chip" data-ind="sr" aria-pressed="true">S/R</button>
-        <button type="button" class="ind-chip" data-ind="bb" aria-pressed="true">BB</button>
-        <button type="button" class="ind-chip" data-ind="stoch" aria-pressed="true">STOCH</button>
-        <button type="button" class="ind-chip" data-ind="fib" aria-pressed="true">FIB</button>
-      </div>
-
-      <figure class="chart-wrap" id="chart-wrap">
-        <svg id="chart" class="chart" role="img" aria-label="Candlestick chart"></svg>
-      </figure>
-
-      <figure class="subpanel" id="wrap-rsi" hidden>
-        <figcaption><span>RSI(14)</span><span id="rsi-val" class="pane-val">—</span></figcaption>
-        <svg id="panel-rsi" class="chart" aria-hidden="true"></svg>
-      </figure>
-
-      <figure class="subpanel" id="wrap-macd" hidden>
-        <figcaption><span>MACD(12,26,9)</span><span id="macd-val" class="pane-val">—</span></figcaption>
-        <svg id="panel-macd" class="chart" aria-hidden="true"></svg>
-      </figure>
-
-      <figure class="subpanel" id="wrap-stoch" hidden>
-        <figcaption><span>STOCH(14,3,3)</span><span id="stoch-val" class="pane-val">—</span></figcaption>
-        <svg id="panel-stoch" class="chart" aria-hidden="true"></svg>
-      </figure>
-
-      <p id="question" class="question" data-i18n-html="question_html">Will the next candle close <strong class="up">green</strong> or <strong class="down">red</strong>?</p>
-
-      <div id="blitz-timer" class="blitz-timer" hidden>
-        <div class="bt-track"><div id="bt-fill" class="bt-fill"></div></div>
-        <span id="bt-secs" class="bt-secs">10</span>
-      </div>
-
-      <section id="reads" class="reads" hidden>
-        <p class="reads__title" data-i18n="reads_title">HARD: tag your read on every indicator to unlock the call</p>
-        <ul id="reads-list" class="reads-list"></ul>
+      <!-- HARD: your own reading of every indicator -->
+      <section id="reads" class="panel card" hidden aria-labelledby="reads-title">
+        <h2 id="reads-title" data-i18n="reads_title">Your reading of the indicators</h2>
+        <p class="panel__sub" data-i18n="reads_sub">What does each one say about the next candle?</p>
+        <ul id="reads-list" class="reads"></ul>
+        <p class="panel__hint keys-only" data-i18n="reads_keys">Keys: 1 up, 2 neutral, 3 down</p>
       </section>
 
-      <div id="controls" class="controls">
-        <button id="btn-bull" class="call call--bull" type="button">
-          <span class="call__arrow" aria-hidden="true">▲</span>
-          <span class="call__label">BULL</span>
-          <span class="call__hint" data-i18n="bull_hint">close up</span>
-        </button>
-        <button id="btn-bear" class="call call--bear" type="button">
-          <span class="call__arrow" aria-hidden="true">▼</span>
-          <span class="call__label">BEAR</span>
-          <span class="call__hint" data-i18n="bear_hint">close down</span>
-        </button>
-      </div>
-
-      <div class="status">
-        <p id="score" class="score">Score <strong>0</strong> / 6</p>
-        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
-      </div>
-
-      <section id="review" class="review" hidden>
-        <p id="review-label" class="review-label"></p>
-        <input id="review-slider" class="review-slider" type="range" min="0" max="6" step="1" value="6" aria-label="Replay position" data-i18n-label="lb_replay" />
-      </section>
-
-      <section id="analysis" class="analysis" hidden aria-live="polite">
-        <h3 id="analysis-title">—</h3>
-        <p id="analysis-headline" class="an-headline">—</p>
-        <p id="analysis-lead" class="an-lead">—</p>
+      <!-- After a round: what the chart was saying -->
+      <section id="analysis" class="panel card" hidden aria-live="polite" aria-labelledby="analysis-title">
+        <h2 id="analysis-title"></h2>
+        <p id="analysis-headline" class="an-headline"></p>
+        <div class="sum" id="analysis-sum" role="img">
+          <div class="sum__track"><i id="sum-fill"></i><b id="sum-dot"></b></div>
+          <div class="sum__lbls"><span data-i18n="an_bears">bears</span><span id="analysis-lead"></span><span data-i18n="an_bulls">bulls</span></div>
+        </div>
         <ul id="analysis-list" class="an-list"></ul>
+        <details id="analysis-more" class="an-more">
+          <summary><span id="analysis-more-lbl"></span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chev"></use></svg></summary>
+          <ul id="analysis-flat" class="an-list"></ul>
+        </details>
       </section>
-    </section>
+
+      <!-- Options -->
+      <section id="opts" class="panel card" aria-labelledby="opts-title">
+        <h2 id="opts-title" data-i18n="opts_title">Game options</h2>
+        <div id="levelbox" class="opt-box" hidden>
+          <p class="panel__sub" data-i18n="lv_title">Level</p>
+          <div id="levelbar" class="levels" role="group" aria-label="Level" data-i18n-label="lv_title">
+            <button type="button" data-level="1"><b>1</b><span data-i18n="lv_1">Pure price</span></button>
+            <button type="button" data-level="2"><b>2</b><span data-i18n="lv_2">+ Averages</span></button>
+            <button type="button" data-level="3"><b>3</b><span data-i18n="lv_3">+ Momentum</span></button>
+            <button type="button" data-level="4"><b>4</b><span data-i18n="lv_4">Pro</span></button>
+            <button type="button" data-level="5"><b>5</b><span data-i18n="lv_5">Expert</span></button>
+            <button type="button" data-level="6"><b>6</b><span data-i18n="lv_6">Master</span></button>
+          </div>
+        </div>
+        <div id="indbox" class="opt-box" hidden>
+          <p class="panel__sub" data-i18n="inds_title">Indicators on the chart</p>
+          <div id="indbar" class="inds" role="group" aria-label="Indicators on the chart" data-i18n-label="inds_title">
+            <button type="button" class="ind" data-ind="ma" aria-pressed="true">MA</button>
+            <button type="button" class="ind" data-ind="vol" aria-pressed="true">VOL</button>
+            <button type="button" class="ind" data-ind="rsi" aria-pressed="true">RSI</button>
+            <button type="button" class="ind" data-ind="macd" aria-pressed="true">MACD</button>
+            <button type="button" class="ind" data-ind="sr" aria-pressed="true">S/R</button>
+            <button type="button" class="ind" data-ind="bb" aria-pressed="true">BB</button>
+            <button type="button" class="ind" data-ind="stoch" aria-pressed="true">STOCH</button>
+            <button type="button" class="ind" data-ind="fib" aria-pressed="true">FIB</button>
+          </div>
+        </div>
+        <div class="sws">
+          <button id="btn-hard" class="sw" type="button" role="switch" aria-checked="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hard"></use></svg><span class="sw__txt"><strong>HARD</strong><span data-i18n="o_hard"></span></span><i class="sw__knob" aria-hidden="true"></i></button>
+          <button id="btn-blitz" class="sw" type="button" role="switch" aria-checked="false" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bolt"></use></svg><span class="sw__txt"><strong>BLITZ</strong><span id="blitz-desc"></span></span><i class="sw__knob" aria-hidden="true"></i></button>
+          <button id="btn-real" class="sw" type="button" role="switch" aria-checked="false" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-globe"></use></svg><span class="sw__txt"><strong data-i18n="o_real_n">Real market</strong><span data-i18n="o_real"></span></span><i class="sw__knob" aria-hidden="true"></i></button>
+          <button id="btn-cb" class="sw" type="button" role="switch" aria-checked="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-eye"></use></svg><span class="sw__txt"><strong data-i18n="o_cb_n">Colourblind-friendly</strong><span data-i18n="o_cb"></span></span><i class="sw__knob" aria-hidden="true"></i></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Academy: list of missions -->
+    <section id="academy-list" class="academy" hidden></section>
   </main>
 
-  <footer class="footer">
-    <p data-i18n="footer_note">Skill, not luck — but the market always gets the last word. Scores stay on your device. Not financial advice.</p>
-    <div class="footer__links">
-      <span id="app-version" class="mono"></span>
+  <footer class="foot">
+    <p class="foot__note" data-i18n="footer_note">Skill, not luck, but the market always has the last word. Your scores stay on your device. This is a game, not financial advice.</p>
+    <div class="foot__links">
       <button id="btn-how-footer" class="link-btn" type="button" data-i18n="footer_how">How it works</button>
-      <a class="link-btn link-btn--gh" href="https://github.com/caspar-11-code/candle-game"
-         target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" data-i18n-label="lb_code">
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <a class="link-btn" href="https://github.com/caspar-11-code/candle-game" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" data-i18n-label="lb_code">
+        <svg class="gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         GitHub
       </a>
+      <span id="app-version" class="foot__v"></span>
     </div>
   </footer>
 
@@ -204,55 +282,64 @@
   <dialog id="modal-help" class="modal" aria-labelledby="help-title">
     <form method="dialog" class="modal__head">
       <h2 id="help-title" data-i18n="help_title">How to play</h2>
-      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
     </form>
     <div class="modal__body" id="help-body"></div>
   </dialog>
 
-  <!-- Stats -->
-  <dialog id="modal-stats" class="modal" aria-labelledby="stats-title">
+  <!-- Statistics -->
+  <dialog id="modal-stats" class="modal modal--stats" aria-labelledby="stats-title">
     <form method="dialog" class="modal__head">
       <h2 id="stats-title" data-i18n="stats_title">Statistics</h2>
-      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
     </form>
     <div class="modal__body">
-      <div class="tabs tabs--mini" role="tablist" aria-label="Stats mode" data-i18n-label="lb_stats_mode">
-        <button id="st-tab-normal" role="tab" aria-selected="true" type="button" data-i18n="st_normal">Normal</button>
-        <button id="st-tab-hard" role="tab" aria-selected="false" type="button">HARD</button>
+      <div class="seg" role="group" aria-label="Which games" data-i18n-label="lb_stats_mode">
+        <button id="st-tab-normal" class="seg__btn" type="button" aria-pressed="true" data-i18n="st_normal">Normal</button>
+        <button id="st-tab-hard" class="seg__btn" type="button" aria-pressed="false">HARD</button>
       </div>
-      <div class="stat-grid">
-        <div class="stat"><span id="st-played" class="stat__num">0</span><span class="stat__lbl" data-i18n="st_played">played</span></div>
-        <div class="stat"><span id="st-winrate" class="stat__num">0</span><span class="stat__lbl" data-i18n="st_beat">% beat</span></div>
-        <div class="stat"><span id="st-streak" class="stat__num">0</span><span class="stat__lbl" data-i18n="st_streak">streak</span></div>
-        <div class="stat"><span id="st-maxstreak" class="stat__num">0</span><span class="stat__lbl" data-i18n="st_max">max streak</span></div>
+      <div class="tiles">
+        <div class="tile"><strong id="st-played">0</strong><span data-i18n="st_played">played</span></div>
+        <div class="tile"><strong id="st-winrate">0</strong><span data-i18n="st_beat">% won</span></div>
+        <div class="tile"><strong id="st-streak">0</strong><span data-i18n="st_streak">streak</span></div>
+        <div class="tile"><strong id="st-maxstreak">0</strong><span data-i18n="st_max">best streak</span></div>
       </div>
       <p id="st-reads" class="st-extra" hidden></p>
 
       <div id="ind-acc" hidden>
-        <h3 class="dist-title" data-i18n="acc_title">Read accuracy per indicator</h3>
-        <div id="ind-acc-list" class="acc-list"></div>
+        <h3 data-i18n="acc_title">Accuracy of your readings</h3>
+        <div id="ind-acc-list" class="acc"></div>
         <div id="acc-tip" class="lesson" hidden>
-          <h3 id="acc-tip-eyebrow"></h3>
-          <p id="acc-tip-name" class="lesson__name"></p>
-          <p id="acc-tip-body" class="lesson__body"></p>
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>
+          <div>
+            <p id="acc-tip-eyebrow" class="lesson__eyebrow"></p>
+            <p id="acc-tip-name" class="lesson__name"></p>
+            <p id="acc-tip-body" class="lesson__body"></p>
+          </div>
         </div>
       </div>
 
-      <h3 class="dist-title" data-i18n="dist_title">Score distribution</h3>
-      <div id="dist" class="dist" aria-label="Score distribution" data-i18n-label="lb_dist"></div>
+      <div class="st-cols">
+        <div>
+          <h3 data-i18n="dist_title">Results</h3>
+          <div id="dist" class="dist" role="group" aria-label="Results" data-i18n-label="lb_dist"></div>
+        </div>
+        <div>
+          <h3 data-i18n="heat_title">Last 12 weeks</h3>
+          <div id="heatmap" class="heat" role="img" aria-label="Calendar" data-i18n-label="lb_heat"></div>
+          <div id="heat-legend" class="heat-legend"></div>
+        </div>
+      </div>
 
-      <h3 class="dist-title" data-i18n="heat_title">Last 12 weeks</h3>
-      <div id="heatmap" class="heatmap" aria-label="Calendar heatmap" data-i18n-label="lb_heat"></div>
-      <div id="heat-legend" class="heat-legend"></div>
-
-      <h3 class="dist-title" data-i18n="badges_title">Badges</h3>
+      <h3 data-i18n="badges_title">Badges</h3>
       <div id="badges" class="badges"></div>
 
-      <p id="sur-best" class="st-extra" hidden></p>
+      <h3 data-i18n="sur_title">Survival records</h3>
+      <div id="sur-best" class="tiles tiles--sm"></div>
 
-      <div class="backup-row">
-        <button id="btn-export" class="btn" type="button" data-i18n="btn_export">⬇ Export progress</button>
-        <button id="btn-import" class="btn" type="button" data-i18n="btn_import">⬆ Import</button>
+      <div class="btn-row btn-row--end">
+        <button id="btn-export" class="btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-save"></use></svg><span data-i18n="btn_export">Export progress</span></button>
+        <button id="btn-import" class="btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-load"></use></svg><span data-i18n="btn_import">Import</span></button>
         <input id="import-file" type="file" accept="application/json" hidden />
       </div>
     </div>
@@ -261,62 +348,69 @@
   <!-- End of round -->
   <dialog id="modal-result" class="modal modal--result" aria-labelledby="result-title">
     <form method="dialog" class="modal__head">
-      <h2 id="result-title" data-i18n="res_title">Round complete</h2>
-      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close">✕</button>
+      <h2 id="result-title">Round complete</h2>
+      <button class="icon-btn" value="close" aria-label="Close" data-i18n-label="lb_close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
     </form>
     <div class="modal__body">
-      <p id="result-headline" class="result-headline">—</p>
-      <p id="real-reveal" class="real-reveal" hidden></p>
-      <p id="result-score" class="result-score">0 / 6</p>
-      <div id="result-grid" class="result-grid" aria-hidden="true"></div>
+      <div class="res">
+        <p class="res__score"><span id="result-score">0</span><span id="result-of" class="res__of"></span></p>
+        <div class="res__txt">
+          <p id="result-headline" class="res__headline"></p>
+          <ol id="result-grid" class="progress progress--res" aria-hidden="true"></ol>
+        </div>
+      </div>
+      <p id="real-reveal" class="res__real" hidden></p>
+      <p id="new-badges" class="callout" hidden></p>
 
       <figure id="equity" class="equity" hidden>
         <figcaption id="equity-cap"></figcaption>
         <svg id="equity-svg" class="chart" aria-hidden="true"></svg>
       </figure>
 
-      <div class="result-mini" id="result-mini"></div>
-      <p id="new-badges" class="new-badges" hidden></p>
+      <div class="tiles" id="result-mini"></div>
 
-      <div class="result-actions">
-        <button id="btn-share-img" class="btn btn--primary" type="button" data-i18n="res_share_img">📸 Share image</button>
-        <button id="btn-share" class="btn" type="button" data-i18n="res_share">Share text</button>
+      <div class="btn-row">
+        <button id="btn-share-img" class="btn btn--primary" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg><span data-i18n="res_share_img">Share as image</span></button>
+        <button id="btn-share" class="btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg><span data-i18n="res_share">Share as text</span></button>
+        <button id="btn-challenge" class="btn" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-users"></use></svg><span data-i18n="challenge_btn">Challenge a friend</span></button>
+        <button id="btn-other-daily" class="btn" type="button" hidden><svg class="ic" aria-hidden="true" focusable="false"><use id="other-use" href="#i-hard"></use></svg><span id="other-lbl"></span></button>
+        <button id="btn-practice" class="btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use id="practice-use" href="#i-candles"></use></svg><span id="practice-lbl"></span></button>
       </div>
-      <img id="share-preview" class="share-preview" alt="Share image preview" hidden />
-      <button id="btn-challenge" class="btn btn--block" type="button" hidden></button>
-      <button id="btn-practice" class="btn btn--block" type="button" data-i18n="res_practice">Practice mode</button>
-      <button id="btn-other-daily" class="btn btn--block btn--cta" type="button" hidden></button>
+      <img id="share-preview" class="share-preview" alt="Preview of the image to share" hidden />
 
       <div id="lesson" class="lesson" hidden>
-        <h3 id="lesson-eyebrow" data-i18n="lesson_title">📚 Lesson of the day</h3>
-        <p id="lesson-name" class="lesson__name"></p>
-        <p id="lesson-body" class="lesson__body"></p>
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>
+        <div>
+          <p class="lesson__eyebrow" data-i18n="lesson_title">Lesson of the day</p>
+          <p id="lesson-name" class="lesson__name"></p>
+          <p id="lesson-body" class="lesson__body"></p>
+        </div>
       </div>
 
-      <p class="next-puzzle"><span data-i18n="res_next">Next daily in</span> <span id="countdown" class="mono">—</span></p>
+      <p class="next-puzzle"><span data-i18n="res_next">Next daily in</span> <strong id="countdown"></strong></p>
     </div>
   </dialog>
 
   <!-- live region for transient announcements -->
   <p id="aria-live" class="visually-hidden" aria-live="assertive"></p>
 
-  <!-- onboarding tour overlay -->
+  <!-- onboarding tour -->
   <div id="tour" class="tour" hidden>
-    <div id="tour-spot" class="tour-spot"></div>
-    <div id="tour-box" class="tour-box">
-      <p id="tour-text" class="tour-text"></p>
-      <div class="tour-nav">
-        <button id="tour-skip" type="button" class="tour-skip" data-i18n="tour_skip">Skip</button>
-        <span id="tour-count" class="tour-count"></span>
-        <button id="tour-next" type="button" class="tour-next" data-i18n="tour_next">Next</button>
+    <div id="tour-spot" class="tour__spot"></div>
+    <div id="tour-box" class="tour__box" role="dialog" aria-labelledby="tour-text">
+      <p id="tour-text" class="tour__txt"></p>
+      <div class="tour__nav">
+        <button id="tour-skip" type="button" class="link-btn" data-i18n="tour_skip">Skip</button>
+        <span id="tour-count" class="tour__count"></span>
+        <button id="tour-next" type="button" class="btn btn--primary" data-i18n="tour_next">Next</button>
       </div>
     </div>
   </div>
 
   <!-- new version available -->
-  <div id="update-toast" class="update-toast" hidden>
-    <span data-i18n="upd_text">New version ready</span>
-    <button id="btn-update" type="button" data-i18n="upd_btn">Refresh</button>
+  <div id="update-toast" class="toast" hidden>
+    <span data-i18n="upd_text">A new version is ready</span>
+    <button id="btn-update" class="btn btn--primary" type="button" data-i18n="upd_btn">Refresh</button>
   </div>
 </body>
 </html>
