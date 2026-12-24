@@ -11,7 +11,7 @@
 "use strict";
 
 (function () {
-  const APP_VERSION = "v12";
+  const APP_VERSION = "v13";
 
   /* ---------------- Config ---------------- */
   const CONFIG = {
@@ -24,6 +24,11 @@
     SUR_MAX: 120,
     BLITZ_S: 10,
     BLITZ_S_HARD: 25,
+    // your own candle, measured in typical candles (ATR)
+    REACH: 1.5, // room kept free over and under the last price
+    EXACT: 0.1, // a close this near to your price is an exact hit
+    // how long the next candle trades before it closes
+    LIVE_MS: { daily: 1500, practice: 1200, academy: 1200, survival: 950, blitz: 480 },
   };
   const VISIBLE = CONFIG.HISTORY + CONFIG.ROUNDS;
   const GEN_TOTAL = CONFIG.WARMUP + VISIBLE;
@@ -85,7 +90,7 @@
   const STR = {
     en: {
       doc_title: "CANDLE: the daily market-reading puzzle",
-      brand_tag: "read the market · KWH",
+      brand_tag: "read the market",
       skip_link: "Skip to the buttons",
 
       tab_daily: "Daily",
@@ -112,6 +117,13 @@
       o_cb: "Blue and orange instead of green and red.",
 
       question_html: 'Will the next candle close <b class="up">higher</b> or <b class="down">lower</b>?',
+      question_last: 'This call decides the game: <b class="up">higher</b> or <b class="down">lower</b>?',
+      question_life: 'Your last life: <b class="up">higher</b> or <b class="down">lower</b>?',
+      pull_tip: "Drag me",
+      pull_hint: "Drag the candle up or down and let go.",
+      pull_up: 'Let go: <b class="up">higher</b>, to {p} ({c})',
+      pull_down: 'Let go: <b class="down">lower</b>, to {p} ({c})',
+      lb_grip: "Your candle. The up and down arrows move its close, Enter makes the call.",
       bull_hint: "closes higher",
       bear_hint: "closes lower",
       round_of: "Round {r} of {n}",
@@ -124,7 +136,12 @@
       btn_result: "See the result",
       streak_chip: "Streak: {n}",
 
+      fb_live: "Your call: {word}.",
+      fb_live_to: "Your call: {word}, to {p}.",
       fb_correct: "Correct: it closed {word}.",
+      fb_run: "Correct, {n} in a row!",
+      fb_exact: "Bull's-eye! Right on your price.",
+      fb_exact_life: "Bull's-eye! You win a life back.",
       fb_wrong: "Missed: it closed {word}.",
       fb_tag_first: "HARD: read every indicator first.",
       fb_tag_left: "HARD: indicators left to read: {n}",
@@ -141,7 +158,7 @@
       practice_sub: "A fresh chart, does not affect your stats",
       practice_sub_real: "Real, anonymous market history, revealed at the end",
       challenge_sub: "Challenge: exactly the same chart your friend had",
-      sur_sub: "Three misses end the run",
+      sur_sub: "Three misses end the run, a bull's-eye gives a life back",
 
       reads_title: "Your reading of the indicators",
       reads_sub: "What does each one say about the next candle?",
@@ -168,6 +185,8 @@
       ch_res: "resistance",
       ch_sup: "support",
       ch_live: "your calls",
+      ch_gap: "{d}% off",
+      ch_exact: "Bull's-eye!",
       ch_focus: "Highlight on the chart",
 
       analysis_title: "Round {n}: what the chart was saying",
@@ -258,6 +277,7 @@
       st_streak: "streak",
       st_max: "best streak",
       st_reads: "Indicator readings right so far: {pct}%",
+      exact_n: "Bull's-eyes: {n}",
       acc_title: "Accuracy of your readings",
       acc_weak_tip: "Weakest: {name}. A lesson for you:",
       dist_title: "Results",
@@ -275,6 +295,8 @@
       b_first_win_d: "Beat the daily market (4 of 6 or more)",
       b_perfect_n: "Flawless",
       b_perfect_d: "Score 6 of 6 in a daily",
+      b_exact_n: "Bull's-eye",
+      b_exact_d: "Draw a candle that closes right on your price",
       b_streak7_n: "A week on fire",
       b_streak7_d: "Reach a 7-day streak",
       b_streak30_n: "Iron month",
@@ -285,6 +307,8 @@
       b_reads90_d: "90% of readings right in a HARD daily",
       b_survivor_n: "Marathoner",
       b_survivor_d: "Score 20 hits in Survival",
+      b_comeback_n: "Second life",
+      b_comeback_d: "Win back a life in Survival with a bull's-eye",
       b_scholar_n: "Scholar",
       b_scholar_d: "Finish practice on all 6 levels",
       b_blitz_n: "Reflex",
@@ -362,8 +386,8 @@
       tour_next: "Next",
       tour_done: "Play",
       tour_1: "This is the price chart. Read the recent candles: trend, momentum, volatility. Point at any candle to see its numbers.",
-      tour_2: "The next candle appears here. Will it close higher or lower?",
-      tour_3: "Make your call: BULL for higher, BEAR for lower. After each round the game explains what the chart was saying.",
+      tour_2: "The next candle appears here. Grab it, drag it to where you think it will close, then let go.",
+      tour_3: "Or simply press a button: BULL for higher, BEAR for lower. After each round the game explains what the chart was saying.",
       tour_4: "Four modes: the daily puzzle, practice, survival and the academy. The rules are always under the question mark. Good luck!",
 
       sur_milestone: "{n} hits, keep going!",
@@ -385,6 +409,7 @@
       help_title: "How to play",
       help_html: `
         <p>Every day brings <strong>one chart</strong>, the same for everyone. Read it, then call whether the next candle closes <b class="up">higher</b> (BULL) or <b class="down">lower</b> (BEAR). Six calls a day: with <strong>4 hits or more</strong> you beat the market and keep your streak.</p>
+        <p class="help-pull">{t-pull}<span><strong>Drag the next candle</strong> to where you think it will close and let go, or use the buttons. The direction is what counts. If the close lands right on your price, that is a <strong>bull's-eye</strong>.</span></p>
         <h3>Your toolkit</h3>
         <ul class="tools">
           <li>{t-ma}<span><strong>Moving averages.</strong> SMA 20 (orange) shows the slow trend, EMA 9 (blue) reacts faster. The fast one above the slow one and price above both: an uptrend.</span></li>
@@ -400,7 +425,7 @@
         <ul class="icon-list">
           <li>{i-calendar}<span><strong>Daily.</strong> One puzzle a day, one streak to keep.</span></li>
           <li>{i-candles}<span><strong>Practice.</strong> No limits, six levels, a new random chart every time.</span></li>
-          <li>{i-heart}<span><strong>Survival.</strong> Rounds without end, three misses finish the run.</span></li>
+          <li>{i-heart}<span><strong>Survival.</strong> Rounds without end, three misses finish the run. A bull's-eye gives a life back.</span></li>
           <li>{i-academy}<span><strong>Academy.</strong> Ten missions, one tool at a time.</span></li>
           <li>{i-hard}<span><strong>HARD.</strong> Before every call you read each indicator yourself and the game grades your readings.</span></li>
           <li>{i-bolt}<span><strong>BLITZ.</strong> A clock on every decision, in practice and survival.</span></li>
@@ -411,7 +436,7 @@
 
     pl: {
       doc_title: "CANDLE: codzienna łamigłówka z czytania wykresu",
-      brand_tag: "czytaj rynek · KWH",
+      brand_tag: "czytaj rynek",
       skip_link: "Przejdź do przycisków",
 
       tab_daily: "Dzienna",
@@ -438,6 +463,13 @@
       o_cb: "Niebieski i pomarańczowy zamiast zielonego i czerwonego.",
 
       question_html: 'Następna świeca zamknie się <b class="up">wyżej</b> czy <b class="down">niżej</b>?',
+      question_last: 'Ten typ decyduje o wyniku: <b class="up">wyżej</b> czy <b class="down">niżej</b>?',
+      question_life: 'Ostatnie życie: <b class="up">wyżej</b> czy <b class="down">niżej</b>?',
+      pull_tip: "Pociągnij",
+      pull_hint: "Pociągnij świecę w górę albo w dół i puść.",
+      pull_up: 'Puść: <b class="up">wyżej</b>, do {p} ({c})',
+      pull_down: 'Puść: <b class="down">niżej</b>, do {p} ({c})',
+      lb_grip: "Twoja świeca. Strzałki w górę i w dół przesuwają zamknięcie, Enter zatwierdza typ.",
       bull_hint: "zamknięcie wyżej",
       bear_hint: "zamknięcie niżej",
       round_of: "Runda {r} z {n}",
@@ -450,7 +482,12 @@
       btn_result: "Zobacz wynik",
       streak_chip: "Seria: {n}",
 
+      fb_live: "Twój typ: {word}.",
+      fb_live_to: "Twój typ: {word}, do {p}.",
       fb_correct: "Trafione: świeca zamknęła się {word}.",
+      fb_run: "Trafione, już {n} z rzędu!",
+      fb_exact: "W punkt! Dokładnie w Twoją cenę.",
+      fb_exact_life: "W punkt! Odzyskujesz jedno życie.",
       fb_wrong: "Pudło: świeca zamknęła się {word}.",
       fb_tag_first: "HARD: najpierw odczytaj wszystkie wskaźniki.",
       fb_tag_left: "HARD: wskaźniki do odczytania: {n}",
@@ -467,7 +504,7 @@
       practice_sub: "Świeży wykres, nie wpływa na statystyki",
       practice_sub_real: "Prawdziwa, anonimowa historia rynku, odkryje się na koniec",
       challenge_sub: "Wyzwanie: dokładnie ten sam wykres co u znajomego",
-      sur_sub: "Trzy pomyłki kończą bieg",
+      sur_sub: "Trzy pomyłki kończą bieg, trafienie w punkt oddaje życie",
 
       reads_title: "Twój odczyt wskaźników",
       reads_sub: "Co każdy z nich mówi o następnej świecy?",
@@ -494,6 +531,8 @@
       ch_res: "opór",
       ch_sup: "wsparcie",
       ch_live: "Twoje typy",
+      ch_gap: "{d}% od celu",
+      ch_exact: "W punkt!",
       ch_focus: "Wyróżnij na wykresie",
 
       analysis_title: "Runda {n}: co mówił wykres",
@@ -584,6 +623,7 @@
       st_streak: "seria",
       st_max: "najdłuższa seria",
       st_reads: "Dobre odczyty wskaźników łącznie: {pct}%",
+      exact_n: "Trafienia w punkt: {n}",
       acc_title: "Celność Twoich odczytów",
       acc_weak_tip: "Najsłabiej: {name}. Lekcja dla Ciebie:",
       dist_title: "Wyniki",
@@ -601,6 +641,8 @@
       b_first_win_d: "Pokonaj dzienny rynek (co najmniej 4 z 6)",
       b_perfect_n: "Bezbłędnie",
       b_perfect_d: "Wynik 6 z 6 w dziennej",
+      b_exact_n: "W punkt",
+      b_exact_d: "Narysuj świecę, która zamknie się dokładnie w Twojej cenie",
       b_streak7_n: "Tydzień z rynkiem",
       b_streak7_d: "Osiągnij serię 7 dni",
       b_streak30_n: "Żelazny miesiąc",
@@ -611,6 +653,8 @@
       b_reads90_d: "90% dobrych odczytów w dziennej HARD",
       b_survivor_n: "Maratończyk",
       b_survivor_d: "Zdobądź 20 trafień w Survivalu",
+      b_comeback_n: "Drugie życie",
+      b_comeback_d: "Odzyskaj życie w Survivalu trafieniem w punkt",
       b_scholar_n: "Akademik",
       b_scholar_d: "Ukończ trening na wszystkich 6 poziomach",
       b_blitz_n: "Refleks",
@@ -688,8 +732,8 @@
       tour_next: "Dalej",
       tour_done: "Gramy",
       tour_1: "To wykres ceny. Czytaj ostatnie świece: trend, momentum, zmienność. Wskaż dowolną świecę, a zobaczysz jej liczby.",
-      tour_2: "Tutaj pojawi się następna świeca. Zamknie się wyżej czy niżej?",
-      tour_3: "Typuj: BULL, gdy wyżej, BEAR, gdy niżej. Po każdej rundzie gra wyjaśnia, co mówił wykres.",
+      tour_2: "Tutaj pojawi się następna świeca. Chwyć ją i pociągnij tam, gdzie według Ciebie się zamknie, a potem puść.",
+      tour_3: "Możesz też po prostu nacisnąć przycisk: BULL, gdy wyżej, BEAR, gdy niżej. Po każdej rundzie gra wyjaśnia, co mówił wykres.",
       tour_4: "Cztery tryby: codzienna łamigłówka, trening, survival i akademia. Zasady są zawsze pod znakiem zapytania. Powodzenia!",
 
       sur_milestone: "{n} trafień, tak trzymać!",
@@ -711,6 +755,7 @@
       help_title: "Jak grać",
       help_html: `
         <p>Każdego dnia dostajesz <strong>jeden wykres</strong>, ten sam dla wszystkich. Odczytaj go i oceń, czy następna świeca zamknie się <b class="up">wyżej</b> (BULL), czy <b class="down">niżej</b> (BEAR). Sześć typów dziennie: przy <strong>co najmniej 4 trafieniach</strong> pokonujesz rynek i podtrzymujesz serię.</p>
+        <p class="help-pull">{t-pull}<span><strong>Pociągnij następną świecę</strong> tam, gdzie według Ciebie się zamknie, i puść. Możesz też użyć przycisków. Liczy się kierunek, a gdy zamknięcie wypadnie dokładnie w Twojej cenie, masz <strong>trafienie w punkt</strong>.</span></p>
         <h3>Twój zestaw narzędzi</h3>
         <ul class="tools">
           <li>{t-ma}<span><strong>Średnie kroczące.</strong> SMA 20 (pomarańczowa) pokazuje wolny trend, EMA 9 (niebieska) reaguje szybciej. Szybka nad wolną i cena nad obiema: trend wzrostowy.</span></li>
@@ -726,7 +771,7 @@
         <ul class="icon-list">
           <li>{i-calendar}<span><strong>Dzienna.</strong> Jedna łamigłówka dziennie i jedna seria do utrzymania.</span></li>
           <li>{i-candles}<span><strong>Trening.</strong> Bez limitu, sześć poziomów, za każdym razem nowy losowy wykres.</span></li>
-          <li>{i-heart}<span><strong>Survival.</strong> Rundy bez końca, trzy pomyłki kończą bieg.</span></li>
+          <li>{i-heart}<span><strong>Survival.</strong> Rundy bez końca, trzy pomyłki kończą bieg. Trafienie w punkt oddaje życie.</span></li>
           <li>{i-academy}<span><strong>Akademia.</strong> Dziesięć misji, jedno narzędzie naraz.</span></li>
           <li>{i-hard}<span><strong>HARD.</strong> Przed każdym typem odczytujesz wskaźniki bez podpowiedzi, a gra ocenia Twoje odczyty.</span></li>
           <li>{i-bolt}<span><strong>BLITZ.</strong> Zegar przy każdej decyzji, w treningu i survivalu.</span></li>
@@ -805,12 +850,14 @@
   /* ---------------- Badges ---------------- */
   const BADGES = [
     { id: "first_win", icon: "i-check" },
-    { id: "perfect", icon: "i-target" },
+    { id: "perfect", icon: "i-trophy" },
+    { id: "exact", icon: "i-target" },
     { id: "streak7", icon: "i-flame" },
     { id: "streak30", icon: "i-calendar" },
     { id: "hard", icon: "i-hard" },
     { id: "reads90", icon: "i-eye" },
     { id: "survivor", icon: "i-heart" },
+    { id: "comeback", icon: "i-refresh" },
     { id: "scholar", icon: "i-levels" },
     { id: "blitz", icon: "i-bolt" },
     { id: "grad", icon: "i-academy" },
@@ -1165,6 +1212,7 @@
       readsByKey: {},
       history: {},
       freezeUsedAt: null,
+      exact: 0,
     };
   }
   function normalizeStats(raw) {
@@ -1174,6 +1222,7 @@
     d.passes = clampInt(raw.passes, 0, 1e9);
     d.perfect = clampInt(raw.perfect, 0, 1e9);
     d.totalCorrect = clampInt(raw.totalCorrect, 0, 1e12);
+    d.exact = clampInt(raw.exact, 0, 1e9);
     d.currentStreak = clampInt(raw.currentStreak, 0, 1e9);
     d.maxStreak = clampInt(raw.maxStreak, 0, 1e9);
     d.lastNumber = raw.lastNumber == null ? null : clampInt(raw.lastNumber, -1e9, 1e9);
@@ -1233,6 +1282,7 @@
       theme: "dark",
       seenHelp: false,
       seenTour: false,
+      pulled: false,
       cb: false,
       lang: nav.startsWith("pl") ? "pl" : "en",
       practiceLevel: 1,
@@ -1249,6 +1299,7 @@
     d.theme = raw.theme === "light" ? "light" : "dark";
     d.seenHelp = raw.seenHelp === true;
     d.seenTour = raw.seenTour === true;
+    d.pulled = raw.pulled === true;
     d.cb = raw.cb === true;
     d.lang = raw.lang === "pl" ? "pl" : raw.lang === "en" ? "en" : d.lang;
     d.practiceLevel = clampInt(raw.practiceLevel, 1, LEVELS.length) || 1;
@@ -1274,31 +1325,36 @@
       }
       return this.ctx;
     },
-    play(kind) {
+    // one soft note that slides from f1 to f2
+    tone(f1, f2, dur, vol, delay, type) {
+      const at = this.ctx.currentTime + (delay || 0),
+        o = this.ctx.createOscillator(),
+        g = this.ctx.createGain();
+      o.type = type || "sine";
+      o.connect(g);
+      g.connect(this.ctx.destination);
+      o.frequency.setValueAtTime(f1, at);
+      o.frequency.exponentialRampToValueAtTime(f2, at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + Math.min(0.02, dur / 3));
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.start(at);
+      o.stop(at + dur + 0.02);
+    },
+    // n: hits in a row for "good", the place between the low (-1) and the high (1) for "live"
+    play(kind, n) {
       if (!prefs.sound) return;
       const ctx = this.ensure();
       if (!ctx) return;
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.connect(g);
-      g.connect(ctx.destination);
-      const cfg =
-        kind === "good"
-          ? { f1: 523.25, f2: 783.99, dur: 0.18 }
-          : kind === "bad"
-          ? { f1: 311.13, f2: 196.0, dur: 0.22 }
-          : kind === "tick"
-          ? { f1: 880, f2: 870, dur: 0.05 }
-          : { f1: 659.25, f2: 987.77, dur: 0.3 };
-      o.frequency.setValueAtTime(cfg.f1, now);
-      o.frequency.exponentialRampToValueAtTime(cfg.f2, now + cfg.dur);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + cfg.dur);
-      o.start(now);
-      o.stop(now + cfg.dur + 0.02);
+      if (kind === "good") {
+        const up = Math.pow(2, [0, 2, 4, 5, 7, 9, 11, 12][clampInt(n - 1, 0, 7)] / 12); // up the major scale
+        this.tone(523.25 * up, 783.99 * up, 0.18, 0.12);
+      } else if (kind === "exact") [659.25, 880, 1318.51].forEach((f, i) => this.tone(f, f, 0.2, 0.1, i * 0.08));
+      else if (kind === "live") this.tone(440 * Math.pow(2, n * 0.75), 430 * Math.pow(2, n * 0.75), 0.04, 0.03, 0, "triangle");
+      else if (kind === "bad") this.tone(311.13, 196, 0.22, 0.12);
+      else if (kind === "tick") this.tone(880, 870, 0.05, 0.12);
+      else this.tone(659.25, 987.77, 0.3, 0.12);
     },
   };
 
@@ -1369,6 +1425,7 @@
     hud: $(".hud"),
     ohlc: byId("ohlc"),
     ovl: byId("ovl"),
+    grip: byId("grip"),
     modeWord: byId("mode-word"),
     number: byId("puzzle-number"),
     marks: byId("mode-marks"),
@@ -1508,7 +1565,8 @@
     return game.mode === "survival";
   }
   function effectiveRound() {
-    return reviewing() ? reviewIndex : game.round;
+    // while a candle trades its result is already stored, but the chart does not show it yet
+    return reviewing() ? reviewIndex : live ? game.round - 1 : game.round;
   }
   function revealedTotal() {
     return CONFIG.HISTORY + effectiveRound();
@@ -1541,8 +1599,8 @@
   }
   /* ---------------- The chart ---------------- */
   // One drawing for all panes on a common time axis: price with volume, RSI, MACD, Stochastic.
-  let view = null; // geometry of the last drawing: the crosshair and the tour use it
-  let growNext = false; // the candle that has just closed grows from its opening price
+  let view = null; // geometry of the last drawing: the crosshair, your candle and the tour use it
+  let closing = null; // the round that closes in the next drawing: { ok, exact }, for the effects
 
   function text(parent, cls, x, y, str, anchor) {
     const e = svg("text", { class: cls, x, y }, parent);
@@ -1568,12 +1626,15 @@
     };
   }
 
-  function renderCharts() {
+  // glide: start where the previous drawing was, so a change of the scale is a movement and not a jump
+  function renderCharts(glide) {
     if (!game || academyListOpen) return;
     const W = dom.chartWrap.clientWidth,
       H = dom.chartWrap.clientHeight;
     if (W < 60 || H < 60) return;
     const c = dom.chart,
+      old = glide === true ? view : null,
+      fx = closing,
       ind = game.ind,
       shown = displayedInds(),
       w = viewWin(),
@@ -1581,8 +1642,7 @@
       last = game.series[iLast],
       atr = ind.atr14[iLast] || last.close * 0.02,
       sm = W < 640;
-    const grow = growNext;
-    growNext = false;
+    closing = null;
     renderLegend(shown, sm);
     c.textContent = "";
     c.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -1594,9 +1654,9 @@
       plotR = W - (sm ? 47 : 60),
       slotW = (plotR - plotL) / VISIBLE,
       axisY = H - (sm ? 22 : 28),
-      oscH = Math.round(Math.min(sm ? 76 : 116, Math.max(48, axisY * 0.145))),
+      oscH = Math.round(Math.min(sm ? 62 : 104, Math.max(48, axisY * (sm ? 0.118 : 0.13)))),
       priceB = axisY - osc.length * oscH,
-      volH = shown.has("vol") ? Math.round(Math.max(26, priceB * 0.14)) : 0,
+      volH = shown.has("vol") ? Math.round(Math.max(26, priceB * (sm ? 0.115 : 0.13))) : 0,
       names = dom.hud.offsetTop + dom.hud.offsetHeight,
       top = names + (sm ? 21 : 26),
       bottom = priceB - (volH ? volH + (sm ? 9 : 13) : 12);
@@ -1617,7 +1677,19 @@
     const room = (max - min || max * 0.02 || 1) * 0.05;
     min -= room;
     max += room;
-    const yOf = (p) => top + (1 - (p - min) / (max - min)) * (bottom - top);
+    // the next candle may go either way, so there is always room for it (and for the one you drew last)
+    const drawn = game.finished || live ? -1 : effectiveRound() - 1,
+      kept = drawn >= 0 && game.targets[drawn] != null ? game.targets[drawn] : last.close;
+    if (w.placeholder) {
+      min = Math.min(min, last.close - atr * CONFIG.REACH, kept - room);
+      max = Math.max(max, last.close + atr * CONFIG.REACH, kept + room);
+    }
+    if (live && live.wide) {
+      min = Math.min(min, live.k.low - room);
+      max = Math.max(max, live.k.high + room);
+    }
+    const yOf = (p) => top + (1 - (p - min) / (max - min)) * (bottom - top),
+      pOf = (y) => min + (1 - (y - top) / (bottom - top)) * (max - min);
     const inside = (p) => p >= min && p <= max;
     const hLine = (g, cls, y, x1, x2) =>
       svg("line", { class: cls, x1: x1 == null ? plotL : x1, x2: x2 == null ? plotR : x2, y1: Math.round(y) + 0.5, y2: Math.round(y) + 0.5 }, g);
@@ -1630,8 +1702,9 @@
     const layer = (k) => svg("g", { class: "ov", "data-k": k }, c);
 
     /* background: grid, the part with your calls */
-    const back = svg("g", null, c);
-    const cols = svg("g", null, c); // tinted candles (highlight of a streak)
+    const back = svg("g", null, c),
+      grid = svg("g", null, c), // the round prices, they move with the scale
+      cols = svg("g", null, c); // tinted candles (highlight of a streak)
     if (w.divSlot != null) {
       const x = Math.round(plotL + slotW * w.divSlot);
       svg("rect", { class: "c-future", x, y: names + 3, width: plotR - x, height: axisY - names - 3 }, back);
@@ -1643,7 +1716,8 @@
     /* price axis: levels next to the last price first, then the round numbers that still fit */
     const yLast = yOf(last.close),
       taken = [yLast],
-      axis = svg("g", null, c);
+      marks = [], // the numbers on the price axis: one gives way when the moving price passes over it
+      prices = svg("g", null, c);
     const free = (y, gap) => taken.every((q) => Math.abs(q - y) >= gap);
     const levels = shown.has("sr") ? nearLevels(w, iLast) : null;
     if (levels) {
@@ -1654,7 +1728,7 @@
           if (!inside(L.price)) continue;
           hLine(g, `sr-ln ${side}${L.touches < 2 ? " weak" : ""}`, yOf(L.price));
           y = side === "res" ? Math.min(y - 16, yOf(L.price)) : Math.max(y + 16, yOf(L.price));
-          text(g, "sr-lbl " + side, plotR + 8, y + 4, loc(fmtPrice(L.price)));
+          marks.push([y, text(g, "sr-lbl " + side, plotR + 8, y + 4, loc(fmtPrice(L.price)))]);
           taken.push(y);
         }
       }
@@ -1663,8 +1737,8 @@
       dec = step >= 1 && step % 1 === 0 ? 0 : step >= 0.1 ? 1 : 2;
     for (let p = Math.ceil(min / step) * step; p <= max; p += step) {
       const y = yOf(p);
-      hLine(back, "c-grid", y);
-      if (free(y, 14)) text(axis, "c-tick", plotR + 8, y + 4, loc(p.toFixed(dec)));
+      hLine(grid, "c-grid", y);
+      if (free(y, 14)) marks.push([y, text(prices, "c-tick", plotR + 8, y + 4, loc(p.toFixed(dec)))]);
     }
 
     /* overlays on the price */
@@ -1721,8 +1795,8 @@
     for (let v = 0; v < w.nShow; v++) {
       const k = game.series[at(v)],
         x = xOf(v),
-        isNew = grow && v === w.nShow - 1;
-      const g = svg("g", { class: "candle " + (k.bull ? "bull" : "bear") + (isNew ? " candle--new" : "") }, candles);
+        missed = fx && !fx.ok && v === w.nShow - 1;
+      const g = svg("g", { class: "candle " + (k.bull ? "bull" : "bear") + (missed ? " is-miss" : "") }, candles);
       const yH = Math.round(yOf(k.high)),
         yL = Math.round(yOf(k.low)),
         yT = Math.round(yOf(Math.max(k.open, k.close))),
@@ -1731,19 +1805,16 @@
       svg("rect", { class: "body", x: x - (body >> 1), y: yT, width: body, height: Math.max(wick, yB - yT), rx: slotW > 14 ? 1.5 : 0.5 }, g);
     }
 
-    /* the last price, and the candle nobody knows yet */
+    /* the last price, and the place of the candle nobody knows yet (see drawNext) */
+    hLine(prices, "last-ln " + (last.bull ? "bull" : "bear"), yLast, xOf(w.nShow - 1) + (body >> 1) + 3, plotR);
+    const calls = svg("g", null, c),
+      next = svg("g", null, c);
     let ghost = null;
-    const color = last.bull ? "bull" : "bear";
-    hLine(axis, "last-ln " + color, yLast, xOf(w.nShow - 1) + (body >> 1) + 3, plotR);
     if (w.placeholder) {
       const gw = Math.max(sm ? 13 : 17, body + 2),
-        half = Math.max(15, Math.min(Math.abs(yOf(last.close + atr * 0.8) - yLast), yLast - top + 14, bottom - yLast + 6, 46));
-      ghost = { x: xOf(w.nShow) - gw / 2, y: yLast - half, w: gw, h: 2 * half };
-      svg("rect", { class: "c-ghost c-pulse", x: ghost.x, y: ghost.y, width: gw, height: ghost.h, rx: 3 }, c);
-      text(c, "c-q halo", xOf(w.nShow), yLast + (sm ? 4.5 : 5.5), "?", "middle");
+        half = Math.max(15, Math.min(yLast - yOf(last.close + atr * 0.8), 46));
+      ghost = { cx: xOf(w.nShow), x: xOf(w.nShow) - gw / 2, y: yLast - half, w: gw, h: 2 * half };
     }
-    svg("rect", { class: "tag " + color, x: plotR + 2, y: yLast - 9, width: W - plotR - 5, height: 18, rx: 4 }, axis);
-    text(axis, "tag-txt", plotR + 8, yLast + 4, loc(fmtPrice(last.close)));
 
     /* oscillators */
     const panes = {},
@@ -1804,7 +1875,8 @@
 
     /* time axis: candles before your first call, then the rounds */
     hLine(back, "c-sep", axisY, 0, W);
-    const mid = axisY + (H - axisY) / 2,
+    const axis = svg("g", null, c),
+      mid = axisY + (H - axisY) / 2,
       first = VIS_START + CONFIG.HISTORY,
       lastRound = game.mode === "survival" ? CONFIG.SUR_MAX : CONFIG.ROUNDS;
     for (let v = 0; v < VISIBLE; v++) {
@@ -1817,24 +1889,49 @@
       if (r >= lastRound || (game.finished && r >= game.results.length)) break;
       const done = r < effectiveRound(),
         ok = game.results[r],
+        exact = done && exactAt(r),
         now = !done && r === effectiveRound(),
-        cls = "rd" + (done ? (ok ? " ok" : " no") : now ? " now" : "");
+        cls = "rd" + (done ? (exact ? " exact" : ok ? " ok" : " no") : now ? " now" : "");
       if (slotW < 17) {
         svg("circle", { class: cls, cx: x, cy: mid, r: 3.6 }, axis);
         continue;
       }
       svg("rect", { class: cls, x: x - 9, y: mid - 9, width: 18, height: 18, rx: 5 }, axis);
-      if (done) svg("path", { class: "rd-ic", d: ok ? `M${x - 3.6} ${mid + 0.4}l2.6 2.6 4.6-5.2` : `M${x - 3} ${mid - 3}l6 6M${x + 3} ${mid - 3}l-6 6` }, axis);
+      if (exact) for (const q of [4.6, 1]) svg("circle", { class: "rd-ic", cx: x, cy: mid, r: q }, axis);
+      else if (done) svg("path", { class: "rd-ic", d: ok ? `M${x - 3.6} ${mid + 0.4}l2.6 2.6 4.6-5.2` : `M${x - 3} ${mid - 3}l6 6M${x + 3} ${mid - 3}l-6 6` }, axis);
       else text(axis, "rd-n" + (now ? " now" : ""), x, mid + 4, r + 1, "middle");
     }
 
-    view = { W, H, sm, w, shown, plotL, plotR, slotW, xOf, names, top, bottom, axisY, min, max, panes, oscH, vals, ghost, cols, cross: svg("g", null, c) };
+    view = { W, H, sm, w, shown, plotL, plotR, slotW, xOf, yOf, pOf, names, top, bottom, axisY, min, max, panes, oscH, vals, ghost, cols, last, atr, body, wick, marks, calls, next, cross: svg("g", null, c) };
+    drawCalls(drawn, fx);
+    drawNext();
+    placeGrip();
     showValues(w.nShow - 1);
     applyFocus();
+    if (old && !calm.matches) {
+      const wide = [grid, prices].concat([...c.querySelectorAll('[data-k="sr"], [data-k="fib"]')]),
+        tall = [candles, calls, next].concat([...c.querySelectorAll('[data-k="ma"], [data-k="bb"]')]),
+        flat = osc.concat("vol").map((k) => c.querySelector(`[data-k="${k}"]`)).filter(Boolean);
+      glideFrom(old, wide, tall, flat);
+    }
     c.setAttribute(
       "aria-label",
       game.finished ? t("lb_chart_end", { s: score() }) : t(last.bull ? "lb_chart_green" : "lb_chart_red", { r: game.round + 1 })
     );
+  }
+
+  // the new drawing starts from the place of the old one: the scale follows the price, in survival the chart moves on
+  function glideFrom(old, wide, tall, flat) {
+    if (old.W !== view.W || old.H !== view.H || old.top !== view.top || old.bottom !== view.bottom) return;
+    const h = view.bottom - view.top,
+      k = (view.max - view.min) / (old.max - old.min),
+      dy = view.bottom * (1 - k) - (h * (view.min - old.min)) / (old.max - old.min),
+      dx = view.w.winStart === old.w.winStart + 1 ? view.slotW : 0;
+    if (!dx && Math.abs(k - 1) < 0.001 && Math.abs(dy) < 0.5) return;
+    const from = (g, x, a, y) => g.animate([{ transform: `matrix(1, 0, 0, ${a}, ${x}, ${y})` }, { transform: "matrix(1, 0, 0, 1, 0, 0)" }], { duration: 300, easing: "cubic-bezier(.3, .7, .2, 1)" });
+    for (const g of wide) from(g, 0, k, dy);
+    for (const g of tall) from(g, dx, k, dy);
+    if (dx) for (const g of flat) from(g, dx, 1, 0);
   }
 
   /* names of the overlays above the chart: each one can be highlighted */
@@ -1904,10 +2001,323 @@
     put(view.vals.stoch, s == null ? "" : `%K ${Math.round(s)}` + (d == null || view.sm ? "" : `  %D ${Math.round(d)}`), s >= 80 ? "down" : s <= 20 ? "up" : "");
   }
 
+  /* ---------------- The next candle ---------------- */
+  // One place on the chart with three states: it waits for your call, you hold it, it trades live.
+  const block = (g, cls, x, w, y1, y2, rx) => svg("rect", { class: cls, x: x - w / 2, y: Math.min(y1, y2), width: w, height: Math.max(1.5, Math.abs(y2 - y1)), rx: rx || 0 }, g);
+  const percentTo = (p) => signed((p / view.last.close - 1) * 100, 1) + "%";
+  function arrow(g, x, y, dir) {
+    svg("path", { class: "c-dir " + (dir > 0 ? "up" : "down"), d: dir > 0 ? `M${x - 5} ${y + 3.5}h10l-5-7z` : `M${x - 5} ${y - 3.5}h10l-5 7z` }, g);
+  }
+  function priceTag(g, p, cls) {
+    const y = view.yOf(p);
+    for (const [at, mark] of view.marks) mark.style.visibility = Math.abs(at - y) < 13 ? "hidden" : "";
+    svg("rect", { class: "tag " + cls, x: view.plotR + 2, y: y - 9, width: view.W - view.plotR - 5, height: 18, rx: 4 }, g);
+    text(g, "tag-txt", view.plotR + 8, y + 4, loc(fmtPrice(p)));
+  }
+  // a short label next to the candle, never outside the chart
+  function pill(g, cls, x, y, str) {
+    const box = svg("g", { class: "pill " + cls }, g),
+      t0 = text(box, "", 0, 0, str, "middle"),
+      w = Math.ceil(t0.getComputedTextLength()) + 16,
+      cx = Math.max(view.plotL + w / 2, Math.min(view.plotR - 3 - w / 2, x)),
+      cy = Math.max(view.names + 14, y);
+    box.insertBefore(svg("rect", { x: cx - w / 2, y: cy - 10, width: w, height: 20, rx: 10 }), t0);
+    t0.setAttribute("x", cx);
+    t0.setAttribute("y", cy + 4);
+  }
+  // the candle you drew: an outline from the last price to yours
+  function drawMine(g, x, from, to) {
+    const w = view.body + (view.sm ? 5 : 11),
+      d = w / 2 + (view.sm ? 1.5 : 4),
+      y = view.yOf(to),
+      m = svg("g", { class: "mine " + (to > from ? "up" : "down") }, g);
+    block(m, "mine-box", x, w, view.yOf(from), y, 3);
+    svg("line", { class: "mine-end", x1: x - d, x2: x + d, y1: y, y2: y }, m);
+  }
+
+  // your prices on the closed candles: the whole outline on the newest one, short marks on the others
+  function drawCalls(newest, fx) {
+    const g = view.calls,
+      w = view.w,
+      first = VIS_START + CONFIG.HISTORY;
+    for (let r = Math.max(0, w.winStart - first); r < effectiveRound(); r++) {
+      const v = first + r - w.winStart,
+        x = view.xOf(v),
+        k = game.series[first + r],
+        to = game.targets[r];
+      if (r === newest && to != null) drawMine(g, x, game.series[first + r - 1].close, to);
+      else if (to != null && to > view.min && to < view.max) {
+        const y = view.yOf(to),
+          d = view.body / 2 + 3;
+        svg("line", { class: "mine-mark" + (exactAt(r) ? " exact" : ""), x1: x - d, x2: x + d, y1: y, y2: y }, g);
+      }
+      if (r !== effectiveRound() - 1 || !fx) continue;
+      if (fx.ok) svg("circle", { class: "fx-ring" + (fx.exact ? " exact" : ""), cx: x, cy: view.yOf(k.close), r: fx.exact ? 34 : 22 }, g);
+      if (to != null) {
+        const off = Math.abs(to / k.close - 1) * 100;
+        pill(g, "pill--gap" + (fx.exact ? " exact" : ""), x, Math.min(view.yOf(to), view.yOf(k.high)) - 17, fx.exact ? t("ch_exact") : t("ch_gap", { d: loc(off.toFixed(1)) }));
+      }
+    }
+  }
+
+  function drawNext() {
+    const g = view.next,
+      n = view.ghost,
+      last = view.last,
+      hold = pull && pull.dir ? pull : demo && demo.dir ? demo : null;
+    g.textContent = "";
+    if (!n || (!live && !hold)) priceTag(g, last.close, last.bull ? "bull" : "bear");
+    if (!n) return;
+    const x = n.cx,
+      y0 = view.yOf(last.close);
+
+    if (live) {
+      const { k, price, hi, lo, dir, to } = live,
+        cls = price >= k.open ? "bull" : "bear",
+        y = view.yOf(price);
+      if (to != null) drawMine(g, x, last.close, to);
+      else if (dir) arrow(g, x, dir > 0 ? n.y - 9 : n.y + n.h + 9, dir);
+      const cd = svg("g", { class: "candle " + cls }, g);
+      block(cd, "wick", x, view.wick, view.yOf(hi), view.yOf(lo));
+      block(cd, "body", x, view.body, view.yOf(k.open), y, view.slotW > 14 ? 1.5 : 0.5);
+      svg("line", { class: "last-ln " + cls, x1: x + view.body / 2 + 3, x2: view.plotR, y1: y, y2: y }, g);
+      return priceTag(g, price, cls);
+    }
+
+    if (hold) {
+      const up = hold.dir > 0,
+        cls = up ? "bull" : "bear",
+        y = view.yOf(hold.price),
+        w = view.body + (view.sm ? 3 : 1);
+      svg("line", { class: "last-ln " + cls, x1: x + w / 2 + 3, x2: view.plotR, y1: y, y2: y }, g);
+      block(g, "hold " + cls, x, w, y0, y, 2);
+      svg("circle", { class: "hold-end " + cls, cx: x, cy: y, r: view.sm ? 4.5 : 6 }, g);
+      priceTag(g, hold.price, cls);
+      // over the drawing, and a little higher when a finger covers its upper end
+      return pill(g, "pill--" + (up ? "up" : "down"), x, Math.min(y0, y) - (up ? (hold.touch ? 46 : 21) : 15), percentTo(hold.price));
+    }
+
+    const rev = reviewing(),
+      box = svg("g", { class: "ghost" }, g);
+    if (rev && game.targets[reviewIndex] != null) return drawMine(box, x, last.close, game.targets[reviewIndex]);
+    svg("rect", { class: "c-ghost" + (rev ? "" : " c-pulse"), x: n.x, y: n.y, width: n.w, height: n.h, rx: 3 }, box);
+    if (rev && game.preds[reviewIndex]) return arrow(box, x, y0, game.preds[reviewIndex]);
+    text(box, "c-q halo", x, y0 + (view.sm ? 4.5 : 5.5), "?", "middle");
+    if (rev || game.finished) return;
+    const a = view.sm ? 4 : 5;
+    svg("path", { class: "chev chev--up", d: `M${x - a} ${n.y - 6}l${a}-${a} ${a} ${a}` }, box);
+    svg("path", { class: "chev chev--down", d: `M${x - a} ${n.y + n.h + 6}l${a} ${a} ${a}-${a}` }, box);
+    if (!prefs.pulled && game.round === 0) {
+      const over = n.y - 27 > view.names + 34; // the name of this part of the chart stays readable
+      pill(box, "pill--tip", x, over ? n.y - 27 : n.y + n.h + 27, t("pull_tip"));
+    }
+  }
+
+  /* ---------------- Your candle: drag it, let go, and the call is made ---------------- */
+  const SLOP = 5; // so close to the start there is no call yet, so there is always a way back
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let pull = null, // the candle in your hand: { price, dir, … }
+    demo = null; // the same, moved by the tour to show the gesture
+  const canCall = () => !busy && !loading && game && !game.finished && !academyListOpen && roundsLeft();
+
+  // a transparent handle over the candle, wide enough for a finger
+  function placeGrip() {
+    const n = view.ghost,
+      on = !!n && !game.finished,
+      css = dom.grip.style;
+    dom.grip.hidden = !on;
+    if (!on || pull || live) return;
+    const w = Math.max(46, n.w + 22);
+    css.left = n.cx - w / 2 + "px";
+    css.top = n.y - 22 + "px";
+    css.width = w + "px";
+    css.height = n.h + 44 + "px";
+    describeGrip();
+  }
+  function describeGrip() {
+    const p = pull ? pull.price : view.last.close,
+      set = (name, v) => dom.grip.setAttribute("aria-value" + name, v);
+    set("min", fmtPrice(view.pOf(view.bottom)));
+    set("max", fmtPrice(view.pOf(view.top)));
+    set("now", fmtPrice(p));
+    set("text", pull && pull.dir ? `${t(pull.dir > 0 ? "w_green" : "w_red")}, ${loc(fmtPrice(p))}, ${percentTo(p)}` : loc(fmtPrice(p)));
+  }
+  function setPull(price, dir) {
+    if (dir && dir !== pull.dir) buzz(7);
+    pull.price = Number(fmtPrice(price));
+    pull.dir = dir;
+    if (dir) say("");
+    showPull();
+  }
+  function showPull() {
+    const dir = pull ? pull.dir : 0;
+    dom.bull.classList.toggle("is-picked", dir > 0);
+    dom.bear.classList.toggle("is-picked", dir < 0);
+    dom.chartWrap.classList.toggle("is-holding", !!pull);
+    // the sentence changes under your hand, the card under it must not
+    if (pull && !dom.question.style.minHeight) dom.question.style.minHeight = dom.question.offsetHeight + "px";
+    drawNext();
+    describeGrip();
+    renderAsk();
+  }
+
+  function startPull(e) {
+    if (!canCall() || !view || !view.ghost || !e.isPrimary || e.button > 0) return;
+    e.preventDefault();
+    if (!gateOpen()) return readFirst();
+    unpoint();
+    try {
+      dom.grip.setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is already gone */
+    }
+    // a finger moves the close more slowly when the candles are small: more precise, and the finger does not cover it
+    const touch = e.pointerType !== "mouse",
+      typical = view.yOf(view.last.close - view.atr) - view.yOf(view.last.close);
+    pull = { id: e.pointerId, y: e.clientY, at: e.timeStamp, touch, gear: touch ? Math.max(0.45, Math.min(1, typical / 44)) : 1, moved: false, price: view.last.close, dir: 0 };
+    showPull();
+  }
+  function movePull(e) {
+    if (!pull || e.pointerId !== pull.id) return;
+    const d = e.clientY - pull.y,
+      off = Math.abs(d) <= SLOP ? 0 : (d - Math.sign(d) * SLOP) * pull.gear;
+    if (off) pull.moved = true;
+    setPull(view.pOf(Math.max(view.top, Math.min(view.bottom, view.yOf(view.last.close) + off))), -Math.sign(off));
+  }
+  function endPull(e) {
+    if (!pull || e.pointerId !== pull.id) return;
+    // a quick swipe that happened to start here was meant for the page, not for the candle
+    const swipe = pull.touch && e.timeStamp - pull.at < 170;
+    if (pull.dir && !swipe) return letGo();
+    const tapped = !pull.moved || swipe;
+    dropPull();
+    if (tapped) say(t("pull_hint"), "", 2400);
+  }
+  function letGo() {
+    const { dir, price } = pull;
+    pull = null;
+    dom.chartWrap.classList.remove("is-holding");
+    if (!prefs.pulled) {
+      prefs.pulled = true;
+      savePrefs();
+    }
+    call(dir > 0, price);
+  }
+  function dropPull() {
+    if (!pull) return;
+    pull = null;
+    if (view && view.ghost) showPull();
+  }
+  // the same with the keyboard: arrows move the close, Enter makes the call, Escape takes it back
+  function gripKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || live) return;
+    const step = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+    if (step) {
+      if (!canCall()) return;
+      if (!gateOpen()) readFirst();
+      else {
+        if (!pull) pull = { id: null, touch: false, price: view.last.close, dir: 0 };
+        const last = view.last.close,
+          p = Math.max(view.pOf(view.bottom), Math.min(view.pOf(view.top), pull.price + step * view.atr * 0.1));
+        setPull(p, Math.abs(p - last) < view.atr * 0.05 ? 0 : Math.sign(p - last));
+      }
+    } else if ((e.key === "Enter" || e.key === " ") && pull && pull.dir) letGo();
+    else if (e.key === "Escape" && pull) dropPull();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  /* ---------------- The next candle trades before it closes ---------------- */
+  // Its four prices were fixed before your call. Only the way between them is drawn here, and it is
+  // random which end of the wick comes first, so the first move gives nothing away.
+  let live = null;
+
+  function roadOf(k) {
+    const rand = makeRng(`road ${k.open} ${k.close}`),
+      N = 60,
+      up = rand() < 0.5,
+      stops = [
+        [0, k.open],
+        [Math.round(N * (0.22 + rand() * 0.16)), up ? k.high : k.low],
+        [Math.round(N * (0.58 + rand() * 0.18)), up ? k.low : k.high],
+        [N, k.close],
+      ],
+      road = [k.open];
+    let drift = 0;
+    for (let s = 1; s < stops.length; s++) {
+      const [a, from] = stops[s - 1],
+        [b, to] = stops[s];
+      for (let i = a + 1; i <= b; i++) {
+        const u = (i - a) / (b - a);
+        drift = drift * 0.72 + gaussian(rand) * (k.high - k.low) * 0.09;
+        const p = from + (to - from) * u + drift * Math.sin(Math.PI * u);
+        road.push(Math.max(k.low, Math.min(k.high, p)));
+      }
+    }
+    return road;
+  }
+
+  function trade(k, dir, to, done) {
+    if (calm.matches) return done();
+    const road = roadOf(k);
+    live = { k, dir, to, road, done, ms: CONFIG.LIVE_MS[game.blitz ? "blitz" : game.mode], t0: 0, at: 0, price: k.open, hi: k.open, lo: k.open, wide: false, raf: 0 };
+    renderCharts();
+    live.raf = window.requestAnimationFrame(tradeFrame);
+  }
+  function tradeFrame(now) {
+    const L = live;
+    if (!L) return;
+    if (!L.t0) L.t0 = now;
+    const u = Math.min(1, (now - L.t0) / L.ms);
+    if (u >= 1) return closeTrade();
+    const f = u * (L.road.length - 1),
+      i = Math.floor(f);
+    L.price = L.road[i] + (L.road[i + 1] - L.road[i]) * (f - i);
+    // a slow frame may jump over a few prices: the wick still has to remember them
+    for (let j = L.at; j <= i; j++) {
+      L.hi = Math.max(L.hi, L.road[j]);
+      L.lo = Math.min(L.lo, L.road[j]);
+    }
+    L.hi = Math.max(L.hi, L.price);
+    L.lo = Math.min(L.lo, L.price);
+    if (Math.floor(i / 5) !== Math.floor(L.at / 5)) Sound.play("live", (2 * (L.price - L.k.low)) / (L.k.high - L.k.low || 1) - 1);
+    L.at = i;
+    if (!L.wide && (L.hi > view.max || L.lo < view.min)) {
+      L.wide = true;
+      renderCharts(true);
+    } else drawNext();
+    L.raf = window.requestAnimationFrame(tradeFrame);
+  }
+  function stopTrade() {
+    if (live) window.cancelAnimationFrame(live.raf);
+    live = null;
+  }
+  function closeTrade() {
+    const { done } = live;
+    stopTrade();
+    done();
+  }
+  // no patience: a tap or a key closes the candle at once (but not the second click of a double click)
+  function hurry() {
+    if (live && live.t0 && performance.now() - live.t0 > 260) closeTrade();
+  }
+
+  // the close was right on your price: within a tenth of a typical candle, and the direction was good
+  function exactAt(r) {
+    const to = game.targets[r],
+      i = VIS_START + CONFIG.HISTORY + r;
+    return to != null && !!game.results[r] && Math.abs(to - game.series[i].close) <= CONFIG.EXACT * (game.ind.atr14[i - 1] || game.series[i - 1].close * 0.02);
+  }
+  const exactCount = () => game.results.filter((_, r) => exactAt(r)).length;
+  const resultIcon = (r) => (exactAt(r) ? "i-target" : game.results[r] ? "i-check" : "i-x");
+  const resultClass = (r) => (exactAt(r) ? "ok exact" : game.results[r] ? "ok" : "no");
+
   /* crosshair: point at any candle to read its numbers */
   let crossTimer = 0;
   function pointAt(e) {
-    if (!view || !game || academyListOpen || (e.target.closest && e.target.closest("button"))) return;
+    if (!view || !game || pull || academyListOpen || (e.target.closest && e.target.closest("button"))) return;
+    if (e.target === dom.grip) return unpoint();
     window.clearTimeout(crossTimer);
     const box = dom.chartWrap.getBoundingClientRect(),
       px = e.clientX - box.left,
@@ -1923,7 +2333,7 @@
     // the number at the height of the pointer
     let label = null;
     if (py >= view.top - 12 && py <= view.bottom + 6) {
-      label = loc(fmtPrice(view.min + (1 - (py - view.top) / (view.bottom - view.top)) * (view.max - view.min)));
+      label = loc(fmtPrice(view.pOf(py)));
     } else
       for (const key in view.panes) {
         const { y0, y } = view.panes[key];
@@ -2223,10 +2633,12 @@
     // before the readings are done a button explains what is missing, so it is not disabled
     const locked = !!loading || !gateOpen();
     for (const b of [dom.bull, dom.bear]) {
-      b.disabled = busy || !!loading;
-      b.setAttribute("aria-disabled", String(locked));
+      b.disabled = !!loading;
+      b.setAttribute("aria-disabled", String(locked || busy));
     }
     dom.controls.classList.toggle("is-locked", locked);
+    dom.chartWrap.classList.toggle("is-locked", locked);
+    dom.chartWrap.classList.toggle("is-busy", busy);
   }
 
   /* ---------------- BLITZ: a clock on every decision ---------------- */
@@ -2406,36 +2818,44 @@
     const s = score(),
       n = CONFIG.ROUNDS,
       over = game.finished,
-      sur = game.mode === "survival";
+      sur = game.mode === "survival",
+      goal = game.mode === "academy" ? game.mission.pass : CONFIG.PASS;
     dom.roundLbl.textContent = over
       ? sur ? t("end_line_sur", { s }) : t("end_line", { s, n })
       : sur ? t("round_n", { r: game.round + 1 }) : t("round_of", { r: Math.min(game.round + 1, n), n });
     dom.hitsLbl.textContent = over
       ? ""
-      : sur ? t("hits_best", { a: s, b: survival.best[surFlavor()] || 0 }) : t("hits_goal", { a: s, b: game.mode === "academy" ? game.mission.pass : CONFIG.PASS });
+      : sur ? t("hits_best", { a: s, b: survival.best[surFlavor()] || 0 }) : t("hits_goal", { a: s, b: goal });
+    const left = n - game.round;
+    if (!pull) dom.question.style.minHeight = "";
     if (over) dom.question.textContent = endLine();
     else if (!gateOpen()) dom.question.textContent = t("fb_tag_left", { n: readsLeft() });
+    else if (pull && pull.dir) dom.question.innerHTML = t(pull.dir > 0 ? "pull_up" : "pull_down", { p: loc(fmtPrice(pull.price)), c: percentTo(pull.price) });
+    // the moments that decide the game are worth saying out loud
+    else if (sur && game.lives === 1) dom.question.innerHTML = t("question_life");
+    else if (!sur && left === 1 && s === goal - 1) dom.question.innerHTML = t("question_last");
     else dom.question.innerHTML = t("question_html");
     dom.controls.hidden = over;
     dom.after.hidden = !over;
     if (over) dom.btnAfter.textContent = nextStep().label;
   }
 
-  function renderProgress() {
+  // fresh: the round has just closed, so its place in the row comes in with a small bounce
+  function renderProgress(fresh) {
     const ol = dom.progress,
       sur = game.mode === "survival";
     ol.textContent = "";
     ol.classList.toggle("progress--lives", sur);
     ol.setAttribute("aria-label", sur ? t("lives_left", { n: game.lives }) : t("lb_progress"));
     if (sur) {
-      for (let i = 0; i < CONFIG.SUR_LIVES; i++) ol.appendChild(el("li", i < game.lives ? "on" : "")).appendChild(icon("i-heart"));
+      for (let i = 0; i < CONFIG.SUR_LIVES; i++) ol.appendChild(el("li", (i < game.lives ? "on" : "") + (fresh === "life" && i === game.lives - 1 ? " is-new" : ""))).appendChild(icon("i-heart"));
       return;
     }
     for (let i = 0; i < CONFIG.ROUNDS; i++) {
       const li = el("li");
       if (i < game.results.length) {
-        li.className = game.results[i] ? "ok" : "no";
-        li.appendChild(icon(game.results[i] ? "i-check" : "i-x"));
+        li.className = resultClass(i) + (fresh && i === game.results.length - 1 ? " is-new" : "");
+        li.appendChild(icon(resultIcon(i)));
       } else {
         if (i === game.round && !game.finished) li.className = "now";
         li.textContent = i + 1;
@@ -2581,7 +3001,12 @@
     ticket += 1;
     loading = null;
     busy = false;
+    pull = null;
+    closing = null;
+    stopTrade();
     stopTimer();
+    for (const b of [dom.bull, dom.bear]) b.classList.remove("is-picked");
+    dom.chartWrap.classList.remove("is-holding");
     dom.chartWrap.classList.remove("is-loading");
     return ticket;
   }
@@ -2595,6 +3020,7 @@
         round: 0,
         results: [],
         preds: [],
+        targets: [], // the prices you drew, null for a call made with a button
         readsLog: [],
         finished: false,
         over: false,
@@ -2647,6 +3073,10 @@
       results,
       // the calls of a restored game follow from its results
       preds: results.map((ok, r) => (ok === series[VIS_START + CONFIG.HISTORY + r].bull ? 1 : -1)),
+      targets: results.map((_, r) => {
+        const to = saved && Array.isArray(saved.targets) ? saved.targets[r] : null;
+        return typeof to === "number" && to > 0 && to < 1e6 ? to : null;
+      }),
       finished: done || round >= CONFIG.ROUNDS,
       readsCorrect: saved ? clampInt(saved.readsCorrect, 0, 999) : 0,
       readsTotal: saved ? clampInt(saved.readsTotal, 0, 999) : 0,
@@ -2805,7 +3235,8 @@
     return game.round < CONFIG.ROUNDS;
   }
 
-  function resolveRound(predictBull, isTimeout) {
+  // to: the price you dragged the candle to, or nothing when the call was made with a button or a key
+  function resolveRound(predictBull, isTimeout, to) {
     const my = ticket;
     busy = true;
     stopTimer();
@@ -2829,73 +3260,100 @@
       }
     }
 
-    const target = game.series[VIS_START + CONFIG.HISTORY + game.round];
-    const correct = isTimeout ? false : target.bull === predictBull;
-    game.readsLog[game.round] = readsSnapshot;
+    const r = game.round,
+      target = game.series[VIS_START + CONFIG.HISTORY + r],
+      correct = isTimeout ? false : target.bull === predictBull,
+      dir = isTimeout ? 0 : predictBull ? 1 : -1;
+    game.readsLog[r] = readsSnapshot;
     game.results.push(correct);
-    game.preds.push(isTimeout ? 0 : predictBull ? 1 : -1);
+    game.preds.push(dir);
+    game.targets[r] = to == null ? null : to;
     game.round += 1;
-    if (game.mode === "survival" && !correct) game.lives -= 1;
+    const exact = exactAt(r);
+    let life = false;
+    if (game.mode === "survival") {
+      if (!correct) game.lives -= 1;
+      else if (exact && game.lives < CONFIG.SUR_LIVES) {
+        game.lives += 1;
+        life = game.comeback = true;
+      }
+    }
 
     // stored at once, before any animation: leaving the page now loses nothing
     const over = !roundsLeft();
     if (over) settle();
     else if (game.mode === "daily") saveDaily();
 
-    lastAnalysis = {
-      round: game.round,
-      signals,
-      consensus,
-      userDir: isTimeout ? 0 : predictBull ? 1 : -1,
-      actualDir: target.bull ? 1 : -1,
-      reads: readsSnapshot,
-      timeout: !!isTimeout,
-    };
+    const analysis = { round: r + 1, signals, consensus, userDir: dir, actualDir: target.bull ? 1 : -1, reads: readsSnapshot, timeout: !!isTimeout };
+    const word = t(dir > 0 ? "w_green" : "w_red");
+    if (isTimeout) say(t("fb_timeout"), "bad", 0);
+    else {
+      buzz(12);
+      say(to == null ? t("fb_live", { word }) : t("fb_live_to", { word, p: loc(fmtPrice(to)) }), "", 0);
+    }
+    updateCallGate();
+    trade(target, dir, to == null ? null : to, () => {
+      if (my !== ticket) return; // another game has started in the meantime
+      showClose({ correct, exact, life, isTimeout, analysis });
+      window.setTimeout(() => {
+        if (my !== ticket) return;
+        dom.bull.classList.remove("is-picked");
+        dom.bear.classList.remove("is-picked");
+        busy = false;
+        if (over) return finishGame();
+        updateCallGate();
+        scheduleTimer();
+      }, 620);
+    });
+  }
 
+  // the candle has closed: now everything may show how the call ended
+  function showClose({ correct, exact, life, isTimeout, analysis }) {
+    lastAnalysis = analysis;
     hardReads = {};
     readsCursor = 0;
     focusKey = null;
-    growNext = true;
-    renderCharts();
-    renderProgress();
+    closing = { ok: correct, exact };
+    renderCharts(true);
+    renderProgress(life ? "life" : true);
     renderAsk();
     renderAnalysis();
     renderReads();
     updateCallGate();
 
-    Sound.play(correct ? "good" : "bad");
-    buzz(correct ? 30 : [60, 40, 60]);
+    let run = 0; // hits in a row
+    while (run < game.results.length && game.results[game.results.length - 1 - run]) run++;
+    Sound.play(exact ? "exact" : correct ? "good" : "bad", run);
+    buzz(exact ? [25, 40, 25, 40, 60] : correct ? 30 : [60, 40, 60]);
     if (isTimeout) say(t("fb_timeout"), "bad", 1900);
+    else if (exact) say(t(life ? "fb_exact_life" : "fb_exact"), "exact", 2600);
     else if (game.mode === "survival" && correct && score() % 10 === 0) {
       Sound.play("win");
       say(t("sur_milestone", { n: score() }), "good", 2400);
-    } else say(t(correct ? "fb_correct" : "fb_wrong", { word: t(target.bull ? "w_green" : "w_red") }), correct ? "good" : "bad", 1900);
-
-    window.setTimeout(() => {
-      dom.bull.classList.remove("is-picked");
-      dom.bear.classList.remove("is-picked");
-      if (my !== ticket) return; // another game has started in the meantime
-      busy = false;
-      if (over) return finishGame();
-      updateCallGate();
-      scheduleTimer();
-    }, 620);
+    } else if (run >= 3) say(t("fb_run", { n: run }), "good", 1900);
+    else say(t(correct ? "fb_correct" : "fb_wrong", { word: t(analysis.actualDir > 0 ? "w_green" : "w_red") }), correct ? "good" : "bad", 1900);
   }
 
-  function call(predictBull) {
-    if (busy || loading || !game || game.finished || academyListOpen || !roundsLeft()) return;
-    if (!gateOpen()) {
-      say(t("fb_tag_first"), "bad", 2000);
-      // on a phone the list may be under the edge of the screen
-      const r = dom.reads.getBoundingClientRect();
-      if (r.top > window.innerHeight * 0.7 || r.bottom < 0) dom.reads.scrollIntoView({ behavior: "smooth", block: "end" });
-      return;
-    }
+  // HARD: the list of readings comes first
+  function readFirst() {
+    say(t("fb_tag_first"), "bad", 2000);
+    // on a phone the list may be under the edge of the screen
+    const r = dom.reads.getBoundingClientRect();
+    if (r.top > window.innerHeight * 0.7 || r.bottom < 0) dom.reads.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+  function call(predictBull, to) {
+    if (live) return hurry();
+    if (!canCall()) return;
+    if (!gateOpen()) return readFirst();
+    pull = null;
     (predictBull ? dom.bull : dom.bear).classList.add("is-picked");
-    resolveRound(predictBull, false);
+    resolveRound(predictBull, false, to);
   }
   function timeoutRound() {
-    if (busy || !game || game.finished || !roundsLeft()) return;
+    if (!canCall()) return;
+    // the clock stops while you hold the candle: it is called just as you hold it
+    if (pull && pull.dir) return letGo();
+    dropPull();
     resolveRound(false, true);
   }
   function buzz(pattern) {
@@ -2936,7 +3394,7 @@
     dom.timer.hidden = true;
     reviewIndex = null;
     updateMetaTitle();
-    renderCharts();
+    renderCharts(true);
     renderProgress();
     renderAsk();
     renderReads();
@@ -2954,7 +3412,7 @@
     // the last position is the whole chart, the others show it just before that call
     const n = Math.max(0, Math.min(CONFIG.ROUNDS, idx));
     reviewIndex = n >= CONFIG.ROUNDS ? null : n;
-    renderCharts();
+    renderCharts(true);
     renderReview();
     renderAnalysis();
   }
@@ -2992,6 +3450,7 @@
 
     st.played += 1;
     st.totalCorrect += s;
+    st.exact += exactCount();
     st.dist[s] = (st.dist[s] || 0) + 1;
     if (s === CONFIG.ROUNDS) st.perfect += 1;
     if (pass) st.passes += 1;
@@ -3044,6 +3503,7 @@
     Store.set(KEYS.daily(game.number, game.hard), {
       round: game.round,
       results: game.results,
+      targets: game.targets,
       finished: game.finished || game.over,
       readsCorrect: game.readsCorrect,
       readsTotal: game.readsTotal,
@@ -3094,6 +3554,8 @@
     if (both.some((s) => s.maxStreak >= 30)) earnBadge("streak30");
     if (stats.hard.passes >= 1) earnBadge("hard");
     if (anyBest >= 20) earnBadge("survivor");
+    if (game && exactCount()) earnBadge("exact");
+    if (game && game.comeback) earnBadge("comeback");
     if ([1, 2, 3, 4, 5, 6].every((l) => badgeStore.levelsDone.includes(l))) earnBadge("scholar");
     if (academy.done.length >= MISSIONS.length) earnBadge("grad");
     if (
@@ -3187,7 +3649,7 @@
     dom.resultOf.textContent = sur ? hitsWord(s) : "/ " + CONFIG.ROUNDS;
     dom.resultGrid.textContent = "";
     dom.resultGrid.hidden = sur;
-    if (!sur) for (const ok of game.results) dom.resultGrid.appendChild(el("li", ok ? "ok" : "no")).appendChild(icon(ok ? "i-check" : "i-x"));
+    if (!sur) game.results.forEach((_, r) => dom.resultGrid.appendChild(el("li", resultClass(r))).appendChild(icon(resultIcon(r))));
 
     // real market: what it was, and a link to what happened then
     dom.realReveal.hidden = !game.real;
@@ -3217,6 +3679,7 @@
 
     // new badges, and the shield that saved a streak
     const notes = [];
+    if (exactCount()) notes.push(["i-target", t("exact_n", { n: exactCount() })]);
     if (game.freezeUsed) notes.push(["i-shield", t("freeze_used")]);
     if (game.newBadges && game.newBadges.length) notes.push(["i-medal", `${t("new_badge")} ${game.newBadges.map((id) => t("b_" + id + "_n")).join(", ")}`]);
     dom.newBadges.hidden = !notes.length;
@@ -3269,10 +3732,10 @@
   }
   function shareText() {
     const s = score();
-    const reads = game.hard && game.readsTotal ? ` · 🎯${readsPct(game.readsCorrect, game.readsTotal)}%` : "";
+    const reads = game.hard && game.readsTotal ? ` · 👁️ ${readsPct(game.readsCorrect, game.readsTotal)}%` : "";
     const url = shareUrl();
-    if (game.mode === "survival") return `${shareLabel()}  ${s} 🟩 / ${rounds(game.round)}${reads}${url ? "\n" + url : ""}`;
-    const grid = game.results.map((r) => (r ? "🟩" : "🟥")).join("");
+    if (game.mode === "survival") return `${shareLabel()}  ${s} 🟩${exactCount() ? ` ${exactCount()} 🎯` : ""} / ${rounds(game.round)}${reads}${url ? "\n" + url : ""}`;
+    const grid = game.results.map((ok, r) => (exactAt(r) ? "🎯" : ok ? "🟩" : "🟥")).join("");
     return `${shareLabel()}  ${s}/${CONFIG.ROUNDS}${reads}\n${grid}${url ? "\n" + url : ""}`;
   }
   function shareUrl() {
@@ -3351,7 +3814,7 @@
     gold: "#ffb545",
     grid: "rgba(150,175,215,0.09)",
   };
-  const imgColors = () => (prefs.cb ? { bull: "#5b9dff", bear: "#ff9440", ok: "#1f66d6", no: "#ad5209" } : { bull: "#27b885", bear: "#ee5162", ok: "#0a8457", no: "#cf3646" });
+  const imgColors = () => (prefs.cb ? { bull: "#5b9dff", bear: "#ff9440", ok: "#1f66d6", no: "#ad5209", exact: "#1f66d6" } : { bull: "#27b885", bear: "#ee5162", ok: "#0a8457", no: "#cf3646", exact: "#a86200" });
   const font = (weight, px) => `${weight} ${px}px "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif`;
 
   function rr(ctx, x, y, w, h, r) {
@@ -3509,12 +3972,11 @@
       // your calls under their candles
       const r = v - first;
       if (r < 0 || r >= game.results.length) return;
-      const q = Math.min(30, slot * 0.92),
-        ok = game.results[r];
-      ctx.fillStyle = ok ? C.ok : C.no;
+      const q = Math.min(30, slot * 0.92);
+      ctx.fillStyle = exactAt(r) ? C.exact : game.results[r] ? C.ok : C.no;
       rr(ctx, cx - q / 2, Y + HH - 47 - q / 2 + 6, q, q, q * 0.28);
       ctx.fill();
-      drawIcon(ctx, ok ? "i-check" : "i-x", cx - q * 0.36, Y + HH - 47 - q * 0.36 + 6, q * 0.72, "#ffffff", 3.2);
+      drawIcon(ctx, resultIcon(r), cx - q * 0.36, Y + HH - 47 - q * 0.36 + 6, q * 0.72, "#ffffff", 3.2);
     });
 
     /* score */
@@ -3525,16 +3987,17 @@
     if (!sur)
       game.results.forEach((ok, i) => {
         const q = 62, xx = tx + i * (q + 13);
-        ctx.fillStyle = ok ? C.ok : C.no;
+        ctx.fillStyle = exactAt(i) ? C.exact : ok ? C.ok : C.no;
         rr(ctx, xx, 780, q, q, 16);
         ctx.fill();
-        drawIcon(ctx, ok ? "i-check" : "i-x", xx + 13, 793, 36, "#ffffff", 2.8);
+        drawIcon(ctx, resultIcon(i), xx + 13, 793, 36, "#ffffff", 2.8);
       });
 
     /* facts */
     const st = bucketStats(),
       facts = [];
     if (game.mode === "daily" && st.currentStreak > 1) facts.push(["i-flame", t("streak_chip", { n: st.currentStreak })]);
+    if (exactCount()) facts.push(["i-target", t("exact_n", { n: exactCount() })]);
     if (game.hard && game.readsTotal > 0) facts.push(["i-eye", `${readsPct(game.readsCorrect, game.readsTotal)}${t("mini_reads")}`]);
     if (sur) facts.push(["i-trophy", `${upFirst(t("mini_best"))}: ${survival.best[surFlavor()] || 0}`]);
     if (game.mode === "practice") facts.push(["i-levels", `${t("lv_title")} ${prefs.practiceLevel}`]);
@@ -3550,7 +4013,7 @@
     ctx.fillStyle = IMG.line;
     ctx.fillRect(64, 976, 952, 2);
     write(ctx, "candles.gamestheory.org", 64, 1030, font(600, 30), IMG.accent);
-    write(ctx, t("brand_tag"), 1016, 1030, font(500, 30), IMG.faint, "right");
+    write(ctx, t("brand_tag") + " · KWH", 1016, 1030, font(500, 30), IMG.faint, "right");
     return cv;
   }
 
@@ -3581,11 +4044,16 @@
     const cert = game.mode === "academy" && game.mission.id === "m10" && game.missionPassed,
       btn = byId("btn-share-img"),
       name = cert ? "candle-certificate.png" : `candle-${game.mode === "daily" ? game.number : game.mode}${game.hard ? "-hard" : ""}.png`;
+    // the picture shows the whole game, also when it is made in the middle of a replay
+    const at = reviewIndex;
+    reviewIndex = null;
     let cv;
     try {
       cv = cert ? buildCertCanvas() : buildShareCanvas();
     } catch {
       return flashBtn(btn, "img_failed");
+    } finally {
+      reviewIndex = at;
     }
     cv.toBlob(async (blob) => {
       if (!blob) return flashBtn(btn, "img_failed");
@@ -3692,6 +4160,9 @@
     const reads = byId("st-reads");
     reads.hidden = !(hard && st.readsTotal > 0);
     reads.textContent = t("st_reads", { pct: readsPct(st.readsCorrect, st.readsTotal) });
+    const exact = byId("st-exact");
+    exact.hidden = !st.exact;
+    exact.textContent = t("exact_n", { n: st.exact });
     renderIndAcc(st);
 
     const wrap = byId("dist"),
@@ -3814,11 +4285,13 @@
   const TOUR_STEPS = [
     { key: "tour_1", of: () => dom.chartWrap.getBoundingClientRect() },
     {
-      key: "tour_2", // the place of the next candle
+      key: "tour_2", // the place of the next candle, with room for the move the tour makes
       of: () => {
         const b = dom.chartWrap.getBoundingClientRect(),
           g = view && view.ghost;
-        return g ? { left: b.left + g.x - 6, top: b.top + g.y - 8, width: g.w + 12, height: g.h + 16 } : b;
+        if (!g) return b;
+        const y = (k) => b.top + view.yOf(view.last.close + k * view.atr);
+        return { left: b.left + g.cx - 34, top: y(1.2) - 32, width: 68, height: y(-1.2) - y(1.2) + 46 };
       },
     },
     { key: "tour_3", of: () => dom.controls.getBoundingClientRect() },
@@ -3847,6 +4320,23 @@
     tourStep += 1;
     if (tourStep >= TOUR_STEPS.length) endTour();
     else showTourStep();
+    if (tourStep === 1) showGesture();
+  }
+  // the candle goes up, down and back on its own: this is what your finger can do
+  function showGesture() {
+    if (calm.matches || !view || !view.ghost) return;
+    const t0 = performance.now();
+    const frame = (now) => {
+      const on = !dom.tour.hidden && tourStep === 1 && view.ghost && !live;
+      if (on) {
+        const a = Math.sin(((now - t0) / 3400) * 2 * Math.PI),
+          s = Math.sign(a) * Math.pow(Math.abs(a), 0.7);
+        demo = { price: Number(fmtPrice(view.last.close + 1.2 * view.atr * s)), dir: Math.abs(s) < 0.06 ? 0 : Math.sign(s) };
+      } else demo = null;
+      if (view.ghost && !live) drawNext();
+      if (on) window.requestAnimationFrame(frame);
+    };
+    window.requestAnimationFrame(frame);
   }
   function showTourStep() {
     dom.tourText.textContent = t(TOUR_STEPS[tourStep].key);
@@ -3882,6 +4372,8 @@
 
   /* ---------------- Language ---------------- */
   function applyLang() {
+    if (live) closeTrade();
+    dropPull();
     document.documentElement.lang = prefs.lang;
     document.title = t("doc_title");
     byId("btn-lang").textContent = prefs.lang.toUpperCase();
@@ -3942,8 +4434,12 @@
     if (e.target.closest && e.target.closest("input, select, textarea")) return;
     const k = e.key.toLowerCase(),
       tag = { 1: 1, 2: 0, 3: -1 }[k];
-    if (k === "arrowup" || k === "b") call(true);
+    if (live) {
+      if (!["arrowup", "arrowdown", "b", "s", "enter", " "].includes(k)) return;
+      hurry();
+    } else if (k === "arrowup" || k === "b") call(true);
     else if (k === "arrowdown" || k === "s") call(false);
+    else if (k === "escape" && pull) dropPull();
     else if (k === "escape" && focusKey) {
       focusKey = null;
       return applyFocus();
@@ -3957,6 +4453,20 @@
     dom.bull.addEventListener("click", () => call(true));
     dom.bear.addEventListener("click", () => call(false));
     document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", hurry);
+
+    // your candle on the chart
+    dom.grip.addEventListener("pointerdown", startPull);
+    dom.grip.addEventListener("pointermove", movePull);
+    dom.grip.addEventListener("pointerup", endPull);
+    dom.grip.addEventListener("pointercancel", dropPull);
+    dom.grip.addEventListener("keydown", gripKey);
+    dom.grip.addEventListener("blur", () => pull && pull.id === null && dropPull());
+    // a button under the mouse shows on the chart which way it points
+    for (const [b, cls] of [[dom.bull, "lean-up"], [dom.bear, "lean-down"]]) {
+      b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && dom.chartWrap.classList.add(cls));
+      b.addEventListener("pointerleave", () => dom.chartWrap.classList.remove(cls));
+    }
 
     dom.tabDaily.addEventListener("click", () => {
       if (game.mode === "daily" && !academyListOpen && !loading) return;

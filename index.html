@@ -31,9 +31,9 @@
   <meta name="theme-color" content="#0a0e16" />
 
   <!-- The ?v= numbers must match ASSETS in sw.js -->
-  <script src="theme.js?v=19"></script>
-  <link rel="stylesheet" href="styles.css?v=19" />
-  <script src="app.js?v=19" defer></script>
+  <script src="theme.js?v=20"></script>
+  <link rel="stylesheet" href="styles.css?v=20" />
+  <script src="app.js?v=20" defer></script>
 </head>
 <body>
   <!-- One icon set for the whole page: 24 px grid, 1.75 px round strokes (see .ic in styles.css) -->
@@ -80,6 +80,7 @@
     <symbol id="d-flat" viewBox="0 0 12 12"><rect x="2" y="4.9" width="8" height="2.2" rx="1.1"/></symbol>
     <!-- one small chart per tool: 64 x 40 grid, colours in styles.css (.thumb) -->
     <symbol id="t-candles" viewBox="0 0 64 40"><path class="t-wu" d="M9 20v16M20.5 13v17M43.5 9v18M55 3v15"/><path class="t-wd" d="M32 12v20"/><rect class="t-up" x="6" y="24" width="6" height="9" rx="1"/><rect class="t-up" x="17.5" y="16" width="6" height="11" rx="1"/><rect class="t-dn" x="29" y="16" width="6" height="12" rx="1"/><rect class="t-up" x="40.5" y="12" width="6" height="12" rx="1"/><rect class="t-up" x="52" y="5.5" width="6" height="9.5" rx="1"/></symbol>
+    <symbol id="t-pull" viewBox="0 0 64 40"><path class="t-wd" d="M10 11v18"/><path class="t-wu" d="M23 9v20"/><rect class="t-dn" x="7" y="15" width="6" height="10" rx="1"/><rect class="t-up" x="20" y="14" width="6" height="11" rx="1"/><rect class="t-pull" x="35" y="7" width="8" height="12" rx="1.6"/><path class="t-dash" d="M28 19h32"/><path class="t-ln t-blue" d="M53 16.5v-9M49.8 10.7 53 7.5l3.2 3.2M53 21.5v9M49.8 27.3 53 30.5l3.2-3.2"/></symbol>
     <symbol id="t-ma" viewBox="0 0 64 40"><g class="t-dim"><path class="t-wu" d="M9 23v12M20.5 19v12M43.5 10v14M55 5v12"/><path class="t-wd" d="M32 17v12"/><rect class="t-up" x="6" y="26" width="6" height="7" rx="1"/><rect class="t-up" x="17.5" y="21" width="6" height="8" rx="1"/><rect class="t-dn" x="29" y="19" width="6" height="7" rx="1"/><rect class="t-up" x="40.5" y="13" width="6" height="8" rx="1"/><rect class="t-up" x="52" y="7" width="6" height="7" rx="1"/></g><path class="t-ln t-orange" d="M3 34c12 .3 20-2 30-7s18-9 28-11.5"/><path class="t-ln t-blue" d="M3 33c9 .5 14-5 21-7.5S38 22 44 15.5 54 9.5 61 8"/></symbol>
     <symbol id="t-vol" viewBox="0 0 64 40"><rect class="t-up" x="5" y="26" width="5.5" height="10" rx="1"/><rect class="t-up" x="13" y="21" width="5.5" height="15" rx="1"/><rect class="t-dn" x="21" y="27" width="5.5" height="9" rx="1"/><rect class="t-up" x="29" y="15" width="5.5" height="21" rx="1"/><rect class="t-up" x="37" y="7" width="5.5" height="29" rx="1"/><rect class="t-dn" x="45" y="22" width="5.5" height="14" rx="1"/><rect class="t-dn" x="53" y="29" width="5.5" height="7" rx="1"/><path class="t-dash" d="M4 23c10-1.5 18-2 28-4.5s18-1.5 28-.5"/></symbol>
     <symbol id="t-rsi" viewBox="0 0 64 40"><rect class="t-band" x="3" y="12" width="58" height="16"/><path class="t-dash" d="M3 12h58M3 28h58"/><path class="t-ln t-blue" d="M3 24c6 3 9-3 14-5s6-12 13-12.5 8 9 13 13 6 10 10 10.5 5-4 8-6"/></symbol>
@@ -103,7 +104,7 @@
         </svg>
         <div class="brand__text">
           <span class="brand__name">CANDLE</span>
-          <span class="brand__tag" data-i18n="brand_tag">read the market · KWH</span>
+          <span class="brand__tag"><span class="brand__line" data-i18n="brand_tag">read the market</span><span class="brand__by">KWH</span></span>
         </div>
       </div>
 
@@ -146,6 +147,8 @@
           <p class="ohlc" id="ohlc" aria-hidden="true"></p>
           <div class="ovl" id="ovl"></div>
         </div>
+        <!-- over the next candle: drag it up or down and let go -->
+        <div id="grip" class="grip" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Your candle" data-i18n-label="lb_grip" hidden></div>
       </div>
 
       <div id="review" class="review" hidden>
@@ -304,6 +307,7 @@
         <div class="tile"><strong id="st-streak">0</strong><span data-i18n="st_streak">streak</span></div>
         <div class="tile"><strong id="st-maxstreak">0</strong><span data-i18n="st_max">best streak</span></div>
       </div>
+      <p id="st-exact" class="st-extra" hidden></p>
       <p id="st-reads" class="st-extra" hidden></p>
 
       <div id="ind-acc" hidden>
