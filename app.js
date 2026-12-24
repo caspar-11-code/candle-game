@@ -85,7 +85,7 @@
   const STR = {
     en: {
       doc_title: "CANDLE: the daily market-reading puzzle",
-      brand_tag: "read the market",
+      brand_tag: "read the market · KWH",
       skip_link: "Skip to the buttons",
 
       tab_daily: "Daily",
@@ -411,7 +411,7 @@
 
     pl: {
       doc_title: "CANDLE: codzienna łamigłówka z czytania wykresu",
-      brand_tag: "czytaj rynek",
+      brand_tag: "czytaj rynek · KWH",
       skip_link: "Przejdź do przycisków",
 
       tab_daily: "Dzienna",
@@ -4114,7 +4114,7 @@
     wire();
     applyLang();
     backfillHistory();
-    byId("app-version").textContent = APP_VERSION;
+    byId("app-version").textContent = `KWH · ${APP_VERSION}`;
 
     // challenge link (?c=<seed>): exactly the friend's chart
     let challengeSeed = null;
