@@ -1,132 +1,95 @@
-# CANDLE — the daily market-reading puzzle
+# CANDLE: the daily market-reading puzzle
+
+[![CANDLE: one chart a day, will the next candle close higher or lower?](og-image.jpg)](https://candles.gamestheory.org)
 
 **Play it live: <https://candles.gamestheory.org>**
 
 One price chart a day, the same for everyone. Read the trend, momentum and
-volatility, then call whether the next candle closes **green (bull)** or
-**red (bear)**. Six calls per day. Beat the market (4/6+) to keep your streak,
-then share your result as emoji squares — Wordle, for markets.
+volatility, then call whether the next candle closes **higher (BULL)** or
+**lower (BEAR)**. Six calls per day. Get at least four right to beat the market
+and keep your streak, then share your result.
 
-**The full toolkit** (all computed client-side with textbook formulas, zero
-lookahead): SMA20/EMA9, RSI(14), MACD(12,26,9), volume + average, auto
-support/resistance (ATR-clustered swing pivots), Bollinger(20,2),
-slow Stochastic(14,3,3) and Fibonacci retracements of the dominant swing.
+**The full toolkit**, computed in the browser with textbook formulas and no
+lookahead: EMA 9 and SMA 20, RSI 14, MACD 12, 26, 9, volume with its average,
+automatic support and resistance (swing pivots grouped by ATR), Bollinger Bands
+20, 2, slow Stochastic 14, 3, 3 and Fibonacci retracements of the dominant swing.
 
 **Game modes**
 
-- **Daily** — one deterministic chart per day, same for everyone; separate
-  normal and **HARD** streaks (in HARD you must tag every indicator ▲/•/▼
-  before each call and your reads get graded; keys `1/2/3`).
-- **Practice** — unlimited random charts, 6 difficulty levels, plus a
-  **🌍 real-market mode**: anonymized fragments of real BTC/ETH/BNB/XRP/
-  DOGE/SOL history (free Binance public API, 1D/4H/1H), revealed with
-  dates after the round.
-- **Survival** — endless rounds, 3 lives, sliding window, per-flavor
-  records, milestones every 10 hits. Works with ⚡BLITZ (decision timer)
-  and real-market data.
-- **Academy** — 10 progressive missions (pure price action → each tool →
-  final exam) with a downloadable certificate.
+- **Daily**: one chart per day, the same for everyone. Normal and **HARD** have
+  separate streaks. In HARD you read every indicator yourself before each call
+  and the game grades your readings (keys `1`, `2`, `3`).
+- **Practice**: unlimited charts, six levels, and a **real market** option:
+  anonymous fragments of real BTC, ETH, BNB, XRP, DOGE and SOL history, revealed
+  with dates at the end.
+- **Survival**: rounds without end, three misses finish the run. Separate records
+  for each variant, also with **BLITZ** (a clock on every decision).
+- **Academy**: ten missions, from bare candles through every tool to a final exam
+  with a certificate.
 
-**Learning loop**: after every round a breakdown explains what each
-indicator was saying (✓/✗ vs the actual candle) with an honest verdict —
-including "your read was right and the market broke the pattern anyway".
-Lesson of the day (24 bite-size lessons), per-indicator read accuracy with
-a recommended lesson for your weakest tool, post-game equity curve vs
-buy & hold, calendar heatmap, 10 badges, streak shield (one missed day
-forgiven per 30 days), PNG share images and full progress export/import.
-UI is bilingual (EN/PL, auto-detected, switchable).
+**It teaches.** After every call the game explains what each indicator was
+saying and gives an honest verdict, including "your call agreed with the
+indicators, the market just broke the pattern". You can point at any candle to
+see its numbers, highlight one indicator, and replay a finished game step by
+step. There is a lesson of the day, the accuracy of your readings per indicator,
+your result against buy and hold, a calendar, ten badges, and a streak shield
+(one missed day forgiven every 30 days).
 
-It's a **single static web app**: HTML + CSS + JS, no build step, no backend,
-no third-party code, no network calls. That makes it trivial to host and gives
-it essentially **no attack surface**.
-
----
+English and Polish, dark and light theme, colours for colour-blind players
+(blue and orange, with hollow rising candles), keyboard control, works offline.
 
 ## Run it locally
 
-Because of the service worker and module-free setup, just opening
-`index.html` from disk mostly works, but a tiny static server is better
-(service worker + clipboard behave correctly over `http://localhost`):
+A static web app: HTML, CSS and JavaScript. No build step, no backend, no
+third-party code. Start any static server in this folder and open
+<http://localhost:8000>:
 
 ```powershell
-# any one of these, from inside the candle/ folder
 python -m http.server 8000
-# or
-npx --yes serve .
 ```
 
-Then open <http://localhost:8000>.
+Opening `index.html` straight from the disk works for the game itself; the
+service worker (offline mode) needs `https://` or `localhost`.
 
-> Opening via `file://` works for the game itself, but the service worker
-> (offline mode) only registers on `https://` or `localhost` by design.
+## Hosting
 
----
+Any static host works: no build command, the publish directory is this folder.
+`_headers` holds the response headers for Cloudflare Pages (the same content
+security policy is repeated in `index.html`, so the game stays protected on hosts
+that ignore this file).
 
-## Deploy it to the world
-
-It's static files, so any static host works. Pick one:
-
-### GitHub Pages
-1. Push this `candle/` folder to a repo.
-2. Settings → Pages → deploy from branch → `/root` (or move files to repo root).
-3. Done — `https://<user>.github.io/<repo>/`.
-
-### Netlify / Vercel / Cloudflare Pages
-- Drag-and-drop the folder, or point the project at the repo.
-- No build command. Publish directory = the folder containing `index.html`.
-
-### Any web server
-Copy the folder into your web root. That's it.
-
-### Recommended response headers (host-level)
-The app ships a strict `Content-Security-Policy` via `<meta>`, but set these at
-the host for defence-in-depth:
-
-```
-Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
-X-Content-Type-Options: nosniff
-Referrer-Policy: no-referrer
-Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=()
-Strict-Transport-Security: max-age=63072000; includeSubDomains
-```
-
----
+The game stores your progress in the browser (`localStorage`) and sends nothing.
+The only request to another server is the price history for the real market
+option, from Binance's free public API; without it the game uses its simulator.
 
 ## How it works
 
-- **Deterministic daily chart.** The puzzle number is the day index since
-  2026-01-01. A string seed (`candle-daily-<n>`) is hashed (xmur3) into a
-  PRNG (mulberry32), so every player worldwide gets the identical chart and
-  can compare scores.
-- **Real market dynamics.** Returns follow an AR(1)-style process with
-  momentum, gentle drift and mean reversion toward the starting level —
-  charts trend and revert like real ones, so *reading them genuinely beats a
-  coin flip*. It's skill, not a slot machine.
-- **Local-only state.** Stats, streaks and your daily progress live in
-  `localStorage` on your device. Nothing is uploaded. Corrupt or tampered
-  storage is validated and falls back to safe defaults.
-- **Offline / installable.** A service worker caches the app shell; the
-  manifest makes it installable as a PWA.
+- **The daily chart** comes from the day number since 1 January 2026: the text
+  `candle-daily-<number>` seeds a random generator (xmur3, mulberry32), so every
+  player gets the identical chart.
+- **The simulated market** has momentum, gentle drift and a pull back towards the
+  starting level, so charts trend and turn like real ones and reading them beats a
+  coin flip.
+- **Saved data** is checked when it is read; anything damaged falls back to safe
+  defaults. Progress can be exported to a file and imported on another device.
 
-## Customising
+## Changing it
 
-- Difficulty / length: `CONFIG` at the top of `app.js`
-  (`HISTORY`, `ROUNDS`, `PASS`).
-- Branding/colours: CSS custom properties at the top of `styles.css`.
-- When you change `app.js`/`styles.css`, bump `CACHE` in `sw.js` so returning
-  players get the update.
+- Length and difficulty: `CONFIG` at the top of `app.js`.
+- Colours: the tokens at the top of `styles.css`.
+- After every change raise the `?v=` numbers in `index.html` and `sw.js` and the
+  `CACHE` name in `sw.js`, so returning players get the new version.
 
-## A note on "addictive"
+## Fair play
 
-This is built to be **engaging through fair, transparent, skill-based
-mechanics**: one puzzle a day (naturally self-limiting), a streak you earn,
-and a shareable result. It deliberately avoids manipulative dark patterns —
-no infinite feed, no loot boxes, no fake-urgency timers, no data harvesting.
+The game is built to be engaging through fair, transparent mechanics: one puzzle a
+day, a streak you earn, a result you can share. No endless feed, no loot boxes, no
+fake urgency, no tracking.
 
 This is a game. It is **not financial advice.**
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE) — Copyright Kacper (2026).
+[PolyForm Noncommercial License 1.0.0](LICENSE). Copyright Kacper (2026).
 Free to use, share and modify for any noncommercial purpose. For commercial
 licensing inquiries, contact the copyright holder.

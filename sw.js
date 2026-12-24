@@ -1,21 +1,19 @@
-/* CANDLE service worker — offline app shell, stale-while-revalidate.
-   Bump CACHE when you ship changes to force clients to update. */
-const CACHE = "candle-v17";
+/* CANDLE service worker: the whole game works offline.
+   When you ship a change: raise the ?v= numbers in index.html and here, and CACHE. */
+const CACHE = "candle-v18";
 const ASSETS = [
   "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./theme.js?v=18",
+  "./styles.css?v=18",
+  "./app.js?v=18",
+  "./icon.svg?v=2",
+  "./icon-192.png?v=2",
   "./manifest.webmanifest",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    // "reload": take the files from the server. The browser may keep an old copy for hours, and a new version
-    // installed with an old app.js would ignore newer features (this is how ?lang= got lost after an update).
+    // "reload": take the files from the server, never an older copy kept by the browser
     caches
       .open(CACHE)
       .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" }))))
@@ -34,21 +32,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  // Only handle same-origin GETs; everything else goes to the network.
+  // only GET requests to this site, everything else goes straight to the network
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
 
-  // Page loads may carry ?lang= from gamestheory.org: keep one cached copy of the page, without the query.
+  // Page loads may carry ?lang= from gamestheory.org or ?c= from a challenge: one cached copy, without the query.
   const u = new URL(req.url);
   const key = req.mode === "navigate" ? u.origin + u.pathname : req;
   event.respondWith(
-    caches.match(key).then((cached) => {
-      // "no-cache": always ask the server if the file has changed (a page load can only be passed on as it is).
+    // only this version's cache: an older worker may still write to its own one after it was deleted
+    caches.open(CACHE).then(async (cache) => {
+      const cached = await cache.match(key);
+      // the cached copy at once, a fresh one in the background for next time
       const network = fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" }))
         .then((res) => {
-          if (res && res.status === 200 && res.type === "basic") {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(key, copy));
-          }
+          if (res && res.status === 200 && res.type === "basic") cache.put(key, res.clone());
           return res;
         })
         .catch(() => cached);

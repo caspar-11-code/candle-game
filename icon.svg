@@ -1,15 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CANDLE">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#121a2b"/>
-      <stop offset="1" stop-color="#070a11"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#1c2a47"/>
+      <stop offset="1" stop-color="#0a0e16"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- bull candle -->
-  <line x1="186" y1="84" x2="186" y2="430" stroke="#16c784" stroke-width="16" stroke-linecap="round"/>
-  <rect x="150" y="150" width="72" height="206" rx="14" fill="#16c784"/>
-  <!-- bear candle -->
-  <line x1="334" y1="110" x2="334" y2="452" stroke="#ea3943" stroke-width="16" stroke-linecap="round"/>
-  <rect x="298" y="232" width="72" height="160" rx="14" fill="#ea3943"/>
+  <!-- a falling candle, a rising candle, and the next one: yours to call -->
+  <g transform="translate(256 256) scale(1.15) translate(-256 -246)">
+  <g stroke-linecap="round" stroke-width="22">
+    <path d="M131 176v212" stroke="#ee5162"/>
+    <path d="M256 122v254" stroke="#27b885"/>
+    <path d="M381 104v32M381 284v32" stroke="#6aa1ff"/>
+  </g>
+  <rect x="92" y="222" width="78" height="116" rx="15" fill="#ee5162"/>
+  <rect x="217" y="166" width="78" height="164" rx="15" fill="#27b885"/>
+  <rect x="349" y="139" width="64" height="142" rx="16" fill="#6aa1ff" fill-opacity="0.16"/>
+  <path d="M349 178v-23a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16v23M349 242v23a16 16 0 0 0 16 16h32a16 16 0 0 0 16-16v-23M349 196v28M413 196v28" fill="none" stroke="#6aa1ff" stroke-width="15"/>
+  </g>
 </svg>
