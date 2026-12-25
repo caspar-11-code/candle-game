@@ -496,6 +496,8 @@
       w_red: "niżej",
       w_greens: "wzrostowych",
       w_reds: "spadkowych",
+      w_greens_few: "wzrostowe",
+      w_reds_few: "spadkowe",
       w_greens_vol: "wzrostową",
       w_reds_vol: "spadkową",
       word_up: "wzrostu (BULL)",
@@ -586,7 +588,7 @@
       sig_fib_sup: "Cena testuje zniesienie {r} fali wzrostowej: klasyczne miejsce odbicia",
       sig_fib_res: "Cena testuje zniesienie {r} fali spadkowej: klasyczne miejsce odrzucenia",
       sig_fib_none: "Żaden poziom nie jest w grze",
-      sig_streak: "{n} świec {color} z rzędu: momentum często niesie dalej, ale długie serie lubią się cofać",
+      sig_streak: "{n} {candles} {color} z rzędu: momentum często niesie dalej, ale długie serie lubią się cofać",
 
       headline_6: "Bezbłędny odczyt.",
       headline_5: "Sokole oko.",
@@ -846,6 +848,12 @@
       ["Trading z zemsty", "Podwajanie stawki, żeby odrobić stratę, to przepis na zamianę małych strat w duże. Rynek nie wie, że się złościsz. Odejdź od ekranu, wykres będzie tu jutro."],
     ],
   };
+
+  // Polish typography: one-letter words (a, i, o, u, w, z) never stay alone at the end of a line
+  const glue = (x) => x.replace(/(^|[\s(„])([aiouwz]) (?=\S|$)/gi, "$1$2\u00a0");
+  const nb = (x) => (typeof x === "string" ? x.replace(/<[^>]*>|[^<]+/g, (m) => (m[0] === "<" ? m : glue(glue(m)))) : x);
+  for (const k in STR.pl) STR.pl[k] = nb(STR.pl[k]);
+  LESSONS.pl = LESSONS.pl.map((l) => l.map(nb));
 
   /* ---------------- Badges ---------------- */
   const BADGES = [
@@ -2754,7 +2762,12 @@
       li.appendChild(el("span", "an-dir " + (sig.dir > 0 ? "up" : sig.dir < 0 ? "down" : "flat"))).appendChild(dirIcon(sig.dir));
 
       const vars = Object.assign({}, sig.vars);
-      if (vars.colorKey) vars.color = t(vars.colorKey + (sig.key === "vol" ? "_vol" : ""));
+      if (vars.colorKey) {
+        // Polish: "3 świece spadkowe", but "5 świec spadkowych"
+        const form = sig.key === "vol" ? "_vol" : plural(vars.n, ["", ""], ["", "_few", ""]);
+        vars.color = t(vars.colorKey + form);
+        vars.candles = plural(vars.n, ["", ""], ["świeca", "świece", "świec"]);
+      }
       for (const k of ["lvl", "r"]) if (vars[k] != null) vars[k] = loc(vars[k]);
       const box = li.appendChild(el("div"));
       box.appendChild(el("span", "an-name", t("ind_name_" + sig.key)));
@@ -3180,7 +3193,9 @@
         window.clearTimeout(to);
         if (!res.ok) continue;
         const data = await res.json();
-        if (Array.isArray(data) && data.length === N) {
+        // times and prices have to be real numbers, otherwise the next address or a simulated market
+        const good = (r) => Array.isArray(r) && [0, 1, 2, 3, 4].every((i) => Number(r[i]) > 0 && Number(r[i]) < 1e15) && Number(r[5]) >= 0 && Number(r[5]) < 1e18;
+        if (Array.isArray(data) && data.length === N && data.every(good)) {
           rows = data;
           break;
         }

@@ -1,11 +1,11 @@
 /* CANDLE service worker: the whole game works offline.
    When you ship a change: raise the ?v= numbers in index.html and here, and CACHE. */
-const CACHE = "candle-v20";
+const CACHE = "candle-v21";
 const ASSETS = [
   "./",
-  "./theme.js?v=20",
-  "./styles.css?v=20",
-  "./app.js?v=20",
+  "./theme.js?v=21",
+  "./styles.css?v=21",
+  "./app.js?v=21",
   "./icon.svg?v=2",
   "./icon-192.png?v=2",
   "./manifest.webmanifest",
