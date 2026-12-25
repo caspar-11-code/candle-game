@@ -15,7 +15,7 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-
 "use strict";
 
 (function () {
-  const APP_VERSION = "v13";
+  const APP_VERSION = "v14";
 
   /* ---------------- Config ---------------- */
   const CONFIG = {
@@ -362,8 +362,6 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-
       challenge_text: "CANDLE challenge: I scored {s}/6. Same chart, beat me:",
       other_daily_hard: "Play the HARD daily",
       other_daily_norm: "Play the normal daily",
-      upd_text: "A new version is ready",
-      upd_btn: "Refresh",
       review_final: "Replay: drag to go through the game step by step",
       review_round: "Round {r} of {n}",
 
@@ -710,8 +708,6 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-
       challenge_text: "Wyzwanie CANDLE: mam {s}/6. Ten sam wykres, pobij mnie:",
       other_daily_hard: "Zagraj dzienną HARD",
       other_daily_norm: "Zagraj zwykłą dzienną",
-      upd_text: "Nowa wersja gotowa",
-      upd_btn: "Odśwież",
       review_final: "Powtórka: przeciągnij, by przejść grę krok po kroku",
       review_round: "Runda {r} z {n}",
 
@@ -4610,30 +4606,15 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-
     else window.addEventListener("resize", redraw);
   }
 
-  /* ---------------- Service worker, notice about a new version ---------------- */
-  function showUpdateToast() {
-    const toast = $("#update-toast");
-    if (toast) toast.hidden = false;
-  }
+  /* ---------------- Service worker: offline play, quiet updates ---------------- */
+  // A new version installs in the background and takes over at once (sw.js: skipWaiting + clients.claim);
+  // the open game keeps running and the next visit starts on the new version. No notice: a player
+  // has nothing to decide, and a mid-round reload would only get in the way.
   function registerSW() {
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol !== "https:" && location.hostname !== "localhost") return;
-    $("#btn-update").addEventListener("click", () => location.reload());
     window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("sw.js")
-        .then((reg) => {
-          // a fresh version finished installing while an old one controls the page
-          if (reg.waiting && navigator.serviceWorker.controller) showUpdateToast();
-          reg.addEventListener("updatefound", () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener("statechange", () => {
-              if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdateToast();
-            });
-          });
-        })
-        .catch(() => {});
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     });
   }
 

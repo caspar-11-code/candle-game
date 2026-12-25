@@ -4,12 +4,12 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-
 */
 /* CANDLE service worker: the whole game works offline.
    When you ship a change: raise the ?v= numbers in index.html and here, and CACHE. */
-const CACHE = "candle-v22";
+const CACHE = "candle-v23";
 const ASSETS = [
   "./",
-  "./theme.js?v=22",
-  "./styles.css?v=22",
-  "./app.js?v=22",
+  "./theme.js?v=23",
+  "./styles.css?v=23",
+  "./app.js?v=23",
   "./icon.svg?v=2",
   "./icon-192.png?v=2",
   "./manifest.webmanifest",
