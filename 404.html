@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>CANDLE: page not found</title>
+  <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" />
+  <meta name="theme-color" content="#0a0e16" />
+  <script src="/theme.js?v=20"></script>
+  <script src="/404.js?v=1" data-title-pl="CANDLE: nie ma takiej strony"></script>
+  <link rel="stylesheet" href="/styles.css?v=20" />
+  <link rel="stylesheet" href="/404.css?v=1" />
+</head>
+<body>
+  <!-- served by Cloudflare Pages for every address that does not exist, so all addresses here start with "/" -->
+  <header class="top"><div class="top__in">
+    <a class="brand" href="/" aria-label="CANDLE">
+      <svg class="brand__mark" viewBox="0 0 36 28" aria-hidden="true" focusable="false">
+        <path class="bm-dn" d="M7 5.5v19"/><rect class="bm-dn" x="4" y="10" width="6" height="9.5" rx="1.3"/>
+        <path class="bm-up" d="M18 2.5v21"/><rect class="bm-up" x="15" y="6" width="6" height="13" rx="1.3"/>
+        <path class="bm-next" d="M29 1.8v2.7M29 16v2.7"/><rect class="bm-next" x="26" y="4.9" width="6" height="10.7" rx="1.3"/>
+      </svg>
+      <span class="brand__text"><span class="brand__name">CANDLE</span><span class="brand__tag"><span class="brand__by">KWH</span></span></span>
+    </a>
+  </div></header>
+
+  <main class="lost">
+    <!-- a chart whose next candle never came -->
+    <svg viewBox="0 0 300 130" aria-hidden="true" focusable="false">
+      <path class="lost__grid" d="M4 22h292M4 65h292M4 108h292" />
+      <path class="lost__dn" d="M34 34v66" /><rect class="lost__dn" x="24" y="48" width="20" height="38" rx="3" />
+      <path class="lost__up" d="M80 48v60" /><rect class="lost__up" x="70" y="58" width="20" height="38" rx="3" />
+      <path class="lost__up" d="M126 30v58" /><rect class="lost__up" x="116" y="40" width="20" height="34" rx="3" />
+      <path class="lost__dn" d="M172 24v54" /><rect class="lost__dn" x="162" y="36" width="20" height="26" rx="3" />
+      <path class="lost__up" d="M218 14v52" /><rect class="lost__up" x="208" y="22" width="20" height="32" rx="3" />
+      <rect class="lost__next" x="252" y="16" width="24" height="62" rx="4" />
+    </svg>
+    <h1><span lang="en">There is no chart at this address.</span><span lang="pl">Pod tym adresem nie ma wykresu.</span></h1>
+    <p><span lang="en">The link may be old or have a typo. Today's chart is waiting on the main page.</span><span lang="pl">Link może być stary albo z literówką. Dzisiejszy wykres czeka na stronie głównej gry.</span></p>
+    <div class="lost__btns">
+      <a class="btn btn--primary" href="/"><span lang="en">Open CANDLE</span><span lang="pl">Otwórz CANDLE</span></a>
+      <a class="btn" href="https://gamestheory.org/"><span lang="en">All games and apps</span><span lang="pl">Wszystkie gry i aplikacje</span></a>
+    </div>
+  </main>
+</body>
+</html>

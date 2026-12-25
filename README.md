@@ -61,7 +61,7 @@ service worker (offline mode) needs `https://` or `localhost`.
 Any static host works: no build command, the publish directory is this folder.
 `_headers` holds the response headers for Cloudflare Pages (the same content
 security policy is repeated in `index.html`, so the game stays protected on hosts
-that ignore this file).
+that ignore this file). `404.html` is served for every address that does not exist.
 
 The game stores your progress in the browser (`localStorage`) and sends nothing.
 The only request to another server is the price history for the real market
