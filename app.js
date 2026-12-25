@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://candles.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-game/blob/main/LICENSE
+*/
 /* ============================================================
    CANDLE: the daily market-reading puzzle
    Pure client side: no dependencies, no accounts, no paid services.
@@ -4639,7 +4643,7 @@
     wire();
     applyLang();
     backfillHistory();
-    byId("app-version").textContent = `KWH · ${APP_VERSION}`;
+    byId("app-version").textContent = APP_VERSION;
 
     // challenge link (?c=<seed>): exactly the friend's chart
     let challengeSeed = null;

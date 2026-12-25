@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://candles.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/candle-game/blob/main/LICENSE
+*/
 /* Runs in <head>, before the first paint, so the page never flashes in the wrong theme. */
 "use strict";
 
